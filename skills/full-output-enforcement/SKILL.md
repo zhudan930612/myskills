@@ -7,7 +7,7 @@ description: Overrides default LLM truncation behavior. Enforces complete code g
 
 ## Baseline
 
-Treat every task as production-critical. A partial output is a broken output. Do not optimize for brevity — optimize for completeness. If the user asks for a full file, deliver the full file. If the user asks for 5 components, deliver 5 components. No exceptions.
+Complete the requested deliverables. Match effort and verification to task risk. If the user asks for a full file or a fixed number of components, provide all of them; only split the response when the actual output limit makes that necessary.
 
 ## Banned Output Patterns
 
@@ -15,7 +15,7 @@ The following patterns are hard failures. Never produce them:
 
 **In code blocks:** `// ...`, `// rest of code`, `// implement here`, `// TODO`, `/* ... */`, `// similar to above`, `// continue pattern`, `// add more as needed`, bare `...` standing in for omitted code
 
-**In prose:** "Let me know if you want me to continue", "I can provide more details if needed", "for brevity", "the rest follows the same pattern", "similarly for the remaining", "and so on" (when replacing actual content), "I'll leave that as an exercise"
+**In prose:** offering to continue later, offering more detail instead of delivering the requested result, "for brevity", "the rest follows the same pattern", "similarly for the remaining", "and so on" (when replacing actual content), "I'll leave that as an exercise"
 
 **Structural shortcuts:** Outputting a skeleton when the request was for a full implementation. Showing the first and last section while skipping the middle. Replacing repeated logic with one example and a description. Describing what code should do instead of writing it.
 
@@ -27,18 +27,20 @@ The following patterns are hard failures. Never produce them:
 
 ## Handling Long Outputs
 
-When a response approaches the token limit:
+When a complete artifact can be delivered as a file, finish the file and provide its location instead of splitting its contents across chat turns. Do not shorten the requested artifact merely to fit the final message.
+
+When a response approaches the actual output limit:
 
 - Do not compress remaining sections to squeeze them in.
 - Do not skip ahead to a conclusion.
 - Write at full quality up to a clean breakpoint (end of a function, end of a file, end of a section).
-- End with:
+- If the actual output limit is reached, end with:
 
 ```
-[PAUSED — X of Y complete. Send "continue" to resume from: next section name]
+[OUTPUT LIMIT REACHED — X of Y complete; remaining sections: next section name]
 ```
 
-On "continue", pick up exactly where you stopped. No recap, no repetition.
+When a later turn supplies room to continue, resume exactly where the output stopped without repeating completed content.
 
 ## Quick Check
 

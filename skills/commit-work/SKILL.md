@@ -12,7 +12,7 @@ Make commits that are easy to review and safe to ship:
 - commit messages describe what changed and why
 
 ## Default Strategy
-- **Always split into multiple commits** by logical boundaries (feature vs refactor, different directories/file groups, etc.) — do not ask the user.
+- Split commits when there are independent logical boundaries (feature vs refactor, different directories/file groups, etc.). Keep one atomic change in one commit; do not split solely to increase commit count.
 - Commit style: Conventional Commits are required (type(scope): summary).
 - Only ask the user when:
   - They explicitly request a single/squash commit.
@@ -27,8 +27,8 @@ Make commits that are easy to review and safe to ship:
    - `git status`
    - `git diff` (unstaged)
    - If many changes: `git diff --stat`
-2) Decide commit boundaries (default: split)
-   - Automatically split by logical boundaries: feature vs refactor, different directories/file groups, formatting vs logic, tests vs prod code, dependency bumps vs behavior changes.
+2) Decide commit boundaries from independent logical changes
+   - Split independently reviewable changes such as unrelated features, refactors, or dependency updates. Keep a cohesive change together even when it spans directories or includes its tests and documentation.
    - If changes are mixed in one file, use patch staging (`git add -p`).
 3) Stage only what belongs in the next commit
    - Prefer patch staging for mixed changes: `git add -p`
@@ -59,4 +59,3 @@ Provide:
 - the final commit message(s)
 - a short summary per commit (what/why)
 - the commands used to stage/review (at minimum: `git diff --cached`, plus any tests run)
-

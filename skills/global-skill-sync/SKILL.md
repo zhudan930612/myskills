@@ -1,6 +1,6 @@
 ---
 name: global-skill-sync
-description: 执行跨客户端的全局技能同步并做一致性校验。触发词：同步技能、全局技能同步、global skill sync。用于在修改 ~/.agents/skills、skills-manifest.json 或 .skill-lock.json 后，将变更同步到 Claude、Cursor、Gemini、Codex。
+description: 执行跨客户端的全局技能同步并做一致性校验。触发词：同步技能、全局技能同步、global skill sync。用于新增、移除技能或修改技能登记、客户端链接后，同步到 Claude、Cursor、Gemini、Codex；已有 junction 正常时，仅修改共享源文件不需要重新同步。
 ---
 
 # Global Skill Sync
@@ -19,6 +19,7 @@ description: 执行跨客户端的全局技能同步并做一致性校验。触�
 - `scripts/path-resolution.ps1`
 
 ## Workflow
+先判断变更类型：若仅修改共享源文件内容，且客户端 junction 仍正确指向该源，内容直接生效，无需运行同步。新增、移除技能、登记或链接变化，或用户明确要求重新同步时，再执行以下流程。
 1. 在技能目录执行默认命令：
 `powershell -ExecutionPolicy Bypass -File .\scripts\global-skill-sync.ps1`
 
@@ -65,14 +66,7 @@ description: 执行跨客户端的全局技能同步并做一致性校验。触�
 
 ## 输出要求
 
-执行脚本后，必须将脚本的完整输出原样展示给用户，不得省略任何部分，包括：
-- Resolved Paths
-- 同步状态
-- 目录数量
-- 专属技能
-- 审计摘要
-- 结论
-- Client Skill Counts 表格
+执行脚本后，默认汇总实际源目录、同步状态、各客户端数量、审计结论及所有 blocking/warning 和处理建议。正常路径明细、重复表格和完整日志在用户要求或排障需要时提供；失败或跳过的客户端必须明确说明。
 
 ## Behavior Rules
 - 默认执行“同步 + 审计 + 结果汇总”，不进行其他业务改动。

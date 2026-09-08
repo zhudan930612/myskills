@@ -1,6 +1,6 @@
 ---
 name: pixel2motion
-description: "Turn a raster logo (PNG/JPG/WebP/screenshot) into a clean minimal SVG with edge smoothness as the primary hard gate and IoU optimized as high as reasonably possible without a fixed global threshold, then into a choreographed logo animation delivered as standalone JS-rendered HTML, applying Disney's 12 animation principles. Use when asked to animate a logo, build a logo reveal / splash screen / brand intro, convert a logo image into animated SVG or HTML, add motion to a vectorized mark, or create loading/idle/hover motion for a brand mark. v2: also handles self-crossing draw-on choreography (split-fill, exact easing subdivision, tip glint), closed variable-width ribbon fitting, and quantitative motion QA (easing probe, ink-delta continuity sweep)."
+description: "Use when asked to convert a raster logo (PNG/JPG/WebP/screenshot) into a clean, smooth SVG and create a choreographed logo animation as standalone HTML, including logo reveals, splash screens, loading, idle, or hover motion. Applies Disney's 12 animation principles while preserving the logo's semantic structure."
 ---
 
 # Pixel2Motion (v2)

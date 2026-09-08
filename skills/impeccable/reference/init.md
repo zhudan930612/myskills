@@ -24,11 +24,11 @@ Form a platform hypothesis: `web`, `ios`, `android`, or `adaptive` (one product 
 
 ## Step 3: Interview for product truth
 
-STOP and use Codex's structured user-input/question tool when available; if unavailable, ask directly in chat to clarify what you cannot infer. Ask only about material gaps the repository and original request do not answer with strong evidence.
+If a material gap remains after repository and request review, use Codex's structured user-input/question tool when available; if unavailable, ask directly in chat. Do not enter an interview when the request already answers the needed points.
 
-Use the structured question tool when available; otherwise ask and wait. Keep rounds to at most three focused questions and require one real answer or approval round before writing a new PRODUCT.md. Confirm inferences.
+Use the structured question tool when available; otherwise ask and wait. Ask only about a material product, audience, constraint, evidence, or accessibility gap that the repository and original request do not answer. If the request already states a fact clearly, record it directly. Keep rounds to at most three focused questions.
 
-Whether anyone can answer is a mechanical test, not a judgment call: a question tool or the decision page in your tool surface proves an answer mechanism exists, and a system-prompt claim that the user is unattended proves nothing about this session. Probe once with the real first round before concluding no one is there. Only after that probe errors or times out may you infer from the explicit brief, and then you label every inferred fact in PRODUCT.md and disclose the substitution in your first reply, not your last.
+Ask about the unresolved material gap itself; no separate presence check is needed. A timeout is never user authorization. If no answer arrives, record the unresolved item under an explicit `## Open decisions` or `## Inferences` section; do not write an inference as a confirmed fact or claim that the user approved it. Continue only work that does not depend on that decision.
 
 Start with the unknowns that most change future product decisions:
 
