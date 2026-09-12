@@ -1,6 +1,6 @@
 ---
 name: global-skill-sync
-description: 执行跨客户端的全局技能同步并做一致性校验。触发词：同步技能、全局技能同步、global skill sync。用于新增、移除技能或修改技能登记、客户端链接后，同步到 Claude、Cursor、Gemini、Codex；已有 junction 正常时，仅修改共享源文件不需要重新同步。
+description: "新增、移除全局技能或调整登记、客户端链接后，同步共享技能并校验一致性。"
 ---
 
 # Global Skill Sync

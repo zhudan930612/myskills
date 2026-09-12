@@ -1,6 +1,6 @@
 ---
 name: i-have-adhd
-description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /i-have-adhd; stays on until "stop adhd mode".'
+description: "用户调用 /i-have-adhd 后，按 ADHD 阅读偏好组织回答，直到用户关闭。"
 disable-model-invocation: true
 license: MIT
 metadata:

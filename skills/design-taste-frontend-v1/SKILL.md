@@ -1,6 +1,6 @@
 ---
 name: design-taste-frontend-v1
-description: The original v1 taste-skill, preserved for projects depending on its exact behavior. The current default is `design-taste-frontend` (v2 experimental), which is a substantial rewrite. Use this v1 install name only if you need exact backward compatibility.
+description: "需要沿用原版 taste-skill v1 行为时使用；新设计使用 design-taste-frontend。"
 ---
 
 # High-Agency Frontend Skill

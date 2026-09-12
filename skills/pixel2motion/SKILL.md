@@ -1,6 +1,6 @@
 ---
 name: pixel2motion
-description: "Use when asked to convert a raster logo (PNG/JPG/WebP/screenshot) into a clean, smooth SVG and create a choreographed logo animation as standalone HTML, including logo reveals, splash screens, loading, idle, or hover motion. Applies Disney's 12 animation principles while preserving the logo's semantic structure."
+description: "将位图标志转为 SVG，并制作独立 HTML 标志动画。"
 ---
 
 # Pixel2Motion (v2)

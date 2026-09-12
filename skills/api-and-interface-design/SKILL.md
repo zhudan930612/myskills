@@ -1,6 +1,6 @@
 ---
 name: api-and-interface-design
-description: Guides stable API and interface design for APIs, module boundaries, and public contracts.
+description: "设计或修改 API、模块接口及公共契约时，检查兼容性与边界行为。"
 ---
 
 # API and Interface Design

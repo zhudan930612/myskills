@@ -1,6 +1,6 @@
 ---
 name: minimalist-ui
-description: Clean editorial-style interfaces. Warm monochrome palette, typographic contrast, flat bento grids, muted pastels. No gradients, no heavy shadows.
+description: "需要温暖、扁平、编辑式极简视觉风格时，设计页面或组件。"
 ---
 
 # Protocol: Premium Utilitarian Minimalism UI Architect

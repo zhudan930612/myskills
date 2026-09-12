@@ -1,6 +1,6 @@
 ---
 name: brandkit
-description: Create premium brand-kit image boards, logo systems, identity decks, and visual-world presentations with an intentional, coherent brand idea.
+description: "制作品牌视觉板、标志系统或品牌形象演示。"
 ---
 
 # Brandkit

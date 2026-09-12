@@ -1,6 +1,6 @@
 ---
 name: "merge-branch-to-main"
-description: "把功能分支合并到 main 的完整流程（管理员验收制协作模型）：管理员可走本地合并直接 push（不走 PR，enforce_admins=false 已允许），或走 PR + code owner 批准；协作者必须走 PR。触发：合并分支、合分支、合并到主分支、把 XX 合到 main、merge to main、提 PR、合并后删除分支。"
+description: "创建 PR 或合并功能分支到 main；按仓库当前权限与保护规则选择路径。"
 version: 2
 created: "2026-08-21"
 updated: "2026-08-22"

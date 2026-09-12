@@ -1,15 +1,15 @@
 ---
 name: security-and-hardening
-description: Hardens features that handle untrusted input, authentication, sensitive data, sessions, or external integrations.
+description: "进行安全审查、修复安全缺陷或加固明确的信任边界时使用。"
 ---
 
 # Security and Hardening
 
-Use this skill when handling user input, authentication or authorization, sensitive data, file uploads, webhooks, payments, LLM output, or third party services.
+Use for a requested security review, a concrete security defect, or a trust-boundary change that needs hardening.
 
 ## Threat model first
 
-Map every trust boundary (HTTP, forms, uploads, webhooks, queues, third party responses, and LLM output), name the assets, and consider spoofing, tampering, repudiation, information disclosure, denial of service, and privilege escalation. Write abuse cases beside use cases and turn them into tests.
+Identify the assets and trust boundaries affected by the task. Use relevant abuse cases to guide changes and verification; expand the threat model only when the scope warrants it.
 
 ## Non-negotiable boundaries
 
@@ -23,7 +23,7 @@ Map every trust boundary (HTTP, forms, uploads, webhooks, queues, third party re
 
 ## Approval boundaries
 
-Ask before adding or changing authentication flows, storing new sensitive data, adding external integrations, changing CORS, adding uploads, modifying throttling, or granting elevated roles. Destructive or irreversible tool actions require confirmation; validate every tool argument.
+Proceed within the authorized change. Ask only when a consequential permission, data-use, or external-action decision remains unspecified; do not request approval again for an already authorized implementation.
 
 For focused OWASP patterns, SSRF, session, headers, dependency audit, and LLM examples, read [references/security-patterns.md](references/security-patterns.md) as needed.
 

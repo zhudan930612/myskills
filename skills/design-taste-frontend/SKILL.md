@@ -1,6 +1,6 @@
 ---
 name: design-taste-frontend
-description: Anti-slop frontend skill for landing pages, portfolios, and redesigns. The agent reads the brief, infers the right design direction, and ships interfaces that do not look templated. Real design systems when applicable, audit-first on redesigns, strict pre-flight check.
+description: "设计营销落地页、作品集或展示型网站；不用于普通后台与数据表格。"
 ---
 
 # Anti-Slop Frontend Skill

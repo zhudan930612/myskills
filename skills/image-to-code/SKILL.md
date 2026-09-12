@@ -1,6 +1,6 @@
 ---
 name: image-to-code
-description: Translate a chosen or necessary visual website direction into faithful, premium frontend code through analyzable section references and disciplined extraction.
+description: "将选定的网站视觉参考还原为前端页面。"
 ---
 
 # Image to code

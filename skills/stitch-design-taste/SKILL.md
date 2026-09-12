@@ -1,6 +1,6 @@
 ---
 name: stitch-design-taste
-description: Semantic Design System Skill for Google Stitch. Generates agent-friendly DESIGN.md files that enforce premium, anti-generic UI standards — strict typography, calibrated color, asymmetric layouts, perpetual micro-motion, and hardware-accelerated performance.
+description: "为 Google Stitch 屏幕生成编写或更新 DESIGN.md 设计规范。"
 ---
 
 # Stitch Design Taste — Semantic Design System Skill

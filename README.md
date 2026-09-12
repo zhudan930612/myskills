@@ -27,6 +27,7 @@
 | `prd-md` | 自由对话式需求收集，对抗歧义，产出可验收的需求文档 |
 | `review-requirements` | 审查需求文档质量（8 维度），输出问题清单，只审查不重写 |
 | `dev-flow` | 需求定稿后的开发流程编排：编码 subagent → 验收 subagent → 失败分类迭代 |
+| `product-plan-mindmap` | 产品方案交互导图与同源文档 |
 | `leader` | 把一句话想法拆成 agent 能独立跑完的目标任务书 |
 | `author-agents-md` | 依据 OpenAI harness 工程文档生成 / 审查仓库 AGENTS.md |
 | `grill-me` | 拷打方案、文档、设计，直到决策树每个分支达成共识 |
@@ -48,7 +49,6 @@
 | `brandkit` | 品牌套件图：配色、字体、身份应用 |
 | `imagegen-frontend-web` | 网页设计参考图（hero/落地/多 section，防 slop 美术方向） |
 | `imagegen-frontend-mobile` | 移动端屏幕与流程设计参考图 |
-| `full-output-enforcement` | 强制完整输出，禁止占位/截断 |
 | `impeccable` | 前端全面打磨：UX 审查、视觉层级、可访问性、微交互 |
 | `pixel2motion` | logo 位图 → 最小平滑 SVG → 品牌动效编排 → 独立 HTML 展示（Disney 12 原则 + QA 证据） |
 
@@ -89,16 +89,9 @@
 
 ## 技能来源
 
-| 来源 | 数量 | 说明 |
-| --- | --- | --- |
-| `local:managed` | 27 | 直接在 `skills/` 下管理的技能，改完运行 `skills-sync.ps1` 同步 |
-| `lock:find-skills` | 1 | 锁定自 `vercel-labs/skills`（GitHub） |
-| `lock:frontend-design` | 1 | 锁定自 `anthropics/skills`（GitHub） |
-| `lock:commit-work` | 1 | 锁定自 `softaworks/agent-toolkit`（GitHub） |
-| `lock:leader`、`lock:neat-freak` | 2 | 锁定自 `KKKKhazix/khazix-skills`（GitHub） |
-| `lock:design-taste-frontend` 等 4 个 | 4 | 锁定自 `Leonxlnx/taste-skill`（GitHub，重命名安装） |
+现行登记以 `skills-manifest.json` 为准；`.skill-lock.json` 保留安装时的上游来源与哈希，不代表当前文件与上游逐字节一致。本地技能已按任务需要定制，更新上游时应比较并保留本地约束。
 
-锁定技能的内容与上游仓库逐字节一致（2026-08-14 校验），来源、目录映射（如 `design-taste-frontend` ← 上游 `taste-skill`）记录在 `.skill-lock.json`，升级需先更新锁定信息。最新的 9 个 taste-skill（`brandkit`、`design-taste-frontend-v1`、`full-output-enforcement`、`gpt-taste`、`image-to-code`、`imagegen-frontend-mobile`、`imagegen-frontend-web`、`industrial-brutalist-ui`、`stitch-design-taste`）于 2026-08-26 经 `npx skills add` 新增，来源哈希记录在 `skills-lock.json`（~/.pi 仓库）。
+共享源内容修改会经现有 junction 生效；新增、删除、登记或链接变化才运行 `skills/global-skill-sync/scripts/global-skill-sync.ps1`。
 
 ## 常用操作
 

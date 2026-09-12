@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: Use when the user wants to design, review, refine, or improve a frontend interface, including websites, product UI, components, responsive behavior, accessibility, visual hierarchy, motion, and UX copy. Routes command-specific procedures through the Commands table. Not for backend-only work.
+description: "审查或改进现有前端的视觉层级、交互、响应式与可访问性。"
 version: 4.0.1
 ---
 

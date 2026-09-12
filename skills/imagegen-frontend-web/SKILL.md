@@ -1,6 +1,6 @@
 ---
 name: imagegen-frontend-web
-description: Generate premium, conversion-aware website design references with exactly one separate horizontal image for every section and a consistent visual system.
+description: "生成网站设计参考图，每个页面分区单独成图并保持视觉一致。"
 ---
 
 # Web image direction

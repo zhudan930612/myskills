@@ -1,6 +1,6 @@
 ---
 name: imagegen-frontend-mobile
-description: Generate premium, readable mobile app screen references and coherent multi-screen flows with app-native composition, imagery, and device framing.
+description: "生成移动应用屏幕参考图或连贯的多屏流程图。"
 ---
 
 # Mobile image direction

@@ -1,6 +1,6 @@
 ---
 name: code-simplification
-description: Simplifies code for clarity without changing behavior, when working code is harder to read, maintain, or extend.
+description: "在保持行为不变的前提下，简化难以理解或维护的代码。"
 ---
 
 # Code Simplification

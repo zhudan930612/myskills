@@ -1,6 +1,6 @@
 ---
 name: gpt-taste
-description: Elite UX/UI and GSAP motion guidance for expressive frontend work. Uses brief-led direction selection, AIDA structure, wide editorial typography, dense bento grids, purposeful ScrollTrigger patterns, inline micro-images, and generous section spacing.
+description: "为强调表现力与滚动动效的网站设计布局和 GSAP 动画。"
 ---
 
 # CORE DIRECTIVE: AWWWARDS-LEVEL DESIGN ENGINEERING

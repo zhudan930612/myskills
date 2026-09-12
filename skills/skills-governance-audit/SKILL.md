@@ -1,19 +1,11 @@
 ---
 name: skills-governance-audit
-description: 检查跨模型技能治理是否符合统一管理规范。触发词：检查技能治理、审计技能管理、skills governance audit、检查技能、审查技能、查看技能情况。
+description: "审计技能登记、客户端链接、触发边界与使用证据，输出治理问题和删减建议。"
 ---
 
 # Skills Governance Audit
 
-只检查并生成报告，不做自动修复。核心目标是精简技能库，仅保留高频技能。
-
-## Trigger Phrases
-- 检查技能治理
-- 审计技能管理
-- skills governance audit
-- 检查技能
-- 审查技能
-- 查看技能情况
+默认审计并提出建议；用户明确要求整理或修复时可按授权实施。按独特价值、触发质量和维护状态判断保留，不把低频或日志缺失当成无用。
 
 ## Command
 `powershell -ExecutionPolicy Bypass -File .\scripts\skills-governance-audit.ps1 -Format markdown`
