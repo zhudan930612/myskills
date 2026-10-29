@@ -1,4 +1,4 @@
-﻿{
+{
   "version": 3,
   "skills": {
     "find-skills": {
@@ -6,18 +6,20 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
       "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "c2f31172b6f256272305a5e6e7228b258446899f",
-      "installedAt": "2026-02-06T05:29:06.13Z",
-      "updatedAt": "2026-02-06T05:29:06.13Z"
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "installedAt": "2026-10-29T10:10:57.422644+00:00",
+      "updatedAt": "2026-10-29T10:10:57.422644+00:00",
+      "sourceRef": "92a9a34ac3bf88e695e468b90c7bf32f163d32c8"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "skillFolderHash": "928950704df8a8b885c03de5da626331e6f29cf8",
-      "installedAt": "2026-02-06T05:33:44.626Z",
-      "updatedAt": "2026-02-06T05:33:44.626Z"
+      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "installedAt": "2026-10-29T10:10:57.490777+00:00",
+      "updatedAt": "2026-10-29T10:10:57.490777+00:00",
+      "sourceRef": "ca45fc496a3436251f191354091d557da31c15b5"
     },
     "skills-governance-audit": {
       "source": "local:C:\\Users\\zhudan\\.agents\\skills\\skills-governance-audit",
@@ -105,9 +107,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "skillFolderHash": "a6d128e53b4ec0238baee751dde33bf707adb5ec",
+      "skillFolderHash": "844f3cf223d25a29e75f7965d095a093938282df",
       "installedAt": "2026-08-04T08:34:43.566Z",
-      "updatedAt": "2026-08-04T08:34:43.566Z"
+      "updatedAt": "2026-10-29T10:00:53.790440+00:00",
+      "sourceRef": "12af471f627f866411b4bd785b19646d3672784c"
     }
   },
   "dismissed": {
