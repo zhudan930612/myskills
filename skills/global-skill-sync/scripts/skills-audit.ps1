@@ -168,7 +168,7 @@ function Audit-ClientLinks {
 }
 
 if ($manifest) {
-  Audit-ClientLinks -ClientName 'Claude' -ClientPath $claudeSkills -ExpectedShared $shared -SharedRoot $agentsSkills
+  Audit-ClientLinks -ClientName 'Claude' -ClientPath $claudeSkills -ExpectedShared $shared -SharedRoot $agentsSkills -AllowedExtraNames @('synced')
   Audit-ClientLinks -ClientName 'Cursor' -ClientPath $cursorSkills -ExpectedShared $shared -SharedRoot $agentsSkills
   Audit-ClientLinks -ClientName 'Gemini' -ClientPath $geminiSkills -ExpectedShared $shared -SharedRoot $agentsSkills
   Audit-ClientLinks -ClientName 'Codex' -ClientPath $codexSkills -ExpectedShared $shared -SharedRoot $agentsSkills -AllowedExtraNames (@('.system') + $codexOnly)

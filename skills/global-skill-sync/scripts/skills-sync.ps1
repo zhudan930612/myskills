@@ -185,7 +185,7 @@ $shared = @($manifest.skills | Where-Object { $_.scope -eq 'shared' -and $_.stat
 $codexOnly = @($manifest.skills | Where-Object { $_.scope -eq 'codex-only' -and $_.status -ne 'deprecated' -and ($IgnoreSkills -notcontains $_.name) } | ForEach-Object { $_.name })
 
 $clientDefs = @(
-  @{ name = 'Claude'; path = $claudeSkills; extras = @() },
+  @{ name = 'Claude'; path = $claudeSkills; extras = @('synced') },
   @{ name = 'Cursor'; path = $cursorSkills; extras = @() },
   @{ name = 'Gemini'; path = $geminiSkills; extras = @() },
   @{ name = 'Codex'; path = $codexSkills; extras = @('.system') + $codexOnly },
