@@ -1,5 +1,13 @@
 # 技能维护交接
 
+## 2026-11-28 · 共享技能精简到 12 个
+
+- 按用户指定只保留 grill-me、commit-work、neat-freak、author-agents-md、design-taste-frontend、impeccable、baoyu-design、global-skill-sync、skills-governance-audit、find-skills、herdr、agent-reach；其余 56 个共享技能目录、manifest 和 .skill-lock 条目都已删除。删除前的版本在 Git 提交 9154be5，可从这里恢复。
+- manifest 里登记为 codex-only 的 dingtalk-mcp、preflight-check、publish-project 实际目录早已不存在，严格审计会报 3 条警告，本轮一并删除登记。已废弃的 full-output-enforcement 登记也已删除。
+- 五个客户端同步完成，严格审计 0 blocking/0 warning；shared 和 Claude/Cursor/Gemini/pi 各 12 个，Codex 13 个（多一个 .system）。
+- 坑：同步脚本用 Windows PowerShell 5.1 的 `Remove-Item -Recurse -Force` 删除客户端多余条目。5.1 下这样删除一个目标仍存在的 junction，可能连目标里的内容一起删掉。所以要先删共享源，或者先确认客户端条目都是目标已不存在的 junction，再运行同步。
+- 坑：.skill-lock.json 是 2 空格缩进的 JSON（npx skills 生成）。用 PowerShell ConvertTo-Json 重写会改动整个文件的格式；要保留原格式，应改用 indent=2 写回。manifest 本身就是 PowerShell 5.1 格式，用 PS 5.1 写回即可。
+
 ## 2026-11-19 · 钉钉 MCP
 
 - dingtalk-mcp 安装在 Codex 用户级技能目录，manifest 登记为 codex-only，让后续技能维护识别这项专属安装。Codex App Server 已发现并启用它。

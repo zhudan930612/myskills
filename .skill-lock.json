@@ -11,16 +11,6 @@
       "updatedAt": "2026-10-29T10:10:57.422644+00:00",
       "sourceRef": "92a9a34ac3bf88e695e468b90c7bf32f163d32c8"
     },
-    "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "skillPath": "skills/frontend-design/SKILL.md",
-      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
-      "installedAt": "2026-10-29T10:10:57.490777+00:00",
-      "updatedAt": "2026-10-29T10:10:57.490777+00:00",
-      "sourceRef": "ca45fc496a3436251f191354091d557da31c15b5"
-    },
     "skills-governance-audit": {
       "source": "local:C:\\Users\\zhudan\\.agents\\skills\\skills-governance-audit",
       "sourceType": "local",
@@ -66,42 +56,6 @@
       "installedAt": "2026-07-20T07:21:14.929Z",
       "updatedAt": "2026-07-20T07:21:14.929Z"
     },
-    "leader": {
-      "source": "KKKKhazix/khazix-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/KKKKhazix/khazix-skills.git",
-      "skillPath": "leader/SKILL.md",
-      "skillFolderHash": "0a0f82e3c21ddde847de286704dd73212c86c2bb",
-      "installedAt": "2026-07-27T02:53:14.561Z",
-      "updatedAt": "2026-07-27T02:53:14.561Z"
-    },
-    "minimalist-ui": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
-      "skillPath": "skills/minimalist-skill/SKILL.md",
-      "skillFolderHash": "5509c012862cda27e2ed7efae89ed940ecc53add",
-      "installedAt": "2026-08-04T08:34:43.560Z",
-      "updatedAt": "2026-08-04T08:34:43.560Z"
-    },
-    "redesign-existing-projects": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
-      "skillPath": "skills/redesign-skill/SKILL.md",
-      "skillFolderHash": "d9cffe56d26d4af7687299e391a7be1cfaf46c1b",
-      "installedAt": "2026-08-04T08:34:43.564Z",
-      "updatedAt": "2026-08-04T08:34:43.564Z"
-    },
-    "high-end-visual-design": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
-      "skillPath": "skills/soft-skill/SKILL.md",
-      "skillFolderHash": "1b5943432ddd1b980206968c529a323cc992dbec",
-      "installedAt": "2026-08-04T08:34:43.565Z",
-      "updatedAt": "2026-08-04T08:34:43.565Z"
-    },
     "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
@@ -111,31 +65,6 @@
       "installedAt": "2026-08-04T08:34:43.566Z",
       "updatedAt": "2026-10-29T10:00:53.790440+00:00",
       "sourceRef": "12af471f627f866411b4bd785b19646d3672784c"
-    },
-    "stageshow": {
-      "source": "benjitaylor/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/benjitaylor/skills.git",
-      "skillPath": "stageshow/SKILL.md",
-      "skillFolderHash": "5f24a58c1b28ba9d208e576e3c6267ccd1fc1769",
-      "installedAt": "2026-11-02T09:13:56.907Z",
-      "updatedAt": "2026-11-02T09:13:56.907Z"
-    },
-    "creem": {
-      "source": "creem.io",
-      "sourceType": "url",
-      "sourceUrl": "https://creem.io/SKILL.md",
-      "skillPath": "SKILL.md",
-      "version": "0.1.0",
-      "installedAt": "2026-11-05T08:24:39.601Z",
-      "updatedAt": "2026-11-05T08:24:39.601Z",
-      "fileHashes": {
-        "SKILL.md": "937d2aa833c70e0be7e750fd68b2f7c865b08bc008de7739ece81c66e57ac692",
-        "HEARTBEAT.md": "84389a9a82f1c6eebe94360fd149acd6709867b6d8ac3abd525b6170f17cd6a9"
-      },
-      "companionUrls": {
-        "HEARTBEAT.md": "https://creem.io/HEARTBEAT.md"
-      }
     }
   },
   "dismissed": {

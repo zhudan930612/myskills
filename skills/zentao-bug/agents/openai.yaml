@@ -1,3 +1,0 @@
-interface:
-  display_name: "禅道 Bug 规范"
-  short_description: "整理、确认并提交带复现步骤和图片证据的禅道 Bug"

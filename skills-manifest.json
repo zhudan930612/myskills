@@ -1,510 +1,90 @@
-﻿{
-    "version":  1,
-    "updatedAt":  "2026-11-22T23:46:50-08:00",
-    "skills":  [
-                   {
-                       "name":  "agent-reach",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "agents-sdk",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "aisa",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "api-and-interface-design",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "author-agents-md",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "baoyu-design",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "basin",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "brandkit",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "business-architecture-baseline",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "cf-cli",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "claude-dashboard",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "claude-design",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "claude-design-system",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "claude-slides",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "cloudflare",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "cloudflare-email-service",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "cloudflare-one",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "cloudflare-one-migrations",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "codebase-design",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "code-simplification",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "commit-work",
-                       "scope":  "shared",
-                       "source":  "lock:commit-work",
-                       "owner":  "shared",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "creem",
-                       "scope":  "shared",
-                       "source":  "lock:creem",
-                       "owner":  "creem",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "design-taste-frontend",
-                       "scope":  "shared",
-                       "source":  "lock:design-taste-frontend",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "dev-flow",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "dingtalk-mcp",
-                       "scope":  "codex-only",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "durable-objects",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "evolink-cli",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "find-skills",
-                       "scope":  "shared",
-                       "source":  "lock:find-skills",
-                       "owner":  "shared",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "frontend-design",
-                       "scope":  "shared",
-                       "source":  "lock:frontend-design",
-                       "owner":  "shared",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "full-output-enforcement",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "deprecated"
-                   },
-                   {
-                       "name":  "gateway-workers",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "global-skill-sync",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "gpt-taste",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "grill-me",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "herdr",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "high-end-visual-design",
-                       "scope":  "shared",
-                       "source":  "lock:high-end-visual-design",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "i-have-adhd",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "imagegen-frontend-mobile",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "imagegen-frontend-web",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "image-to-code",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "impeccable",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "improve-codebase-architecture",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "industrial-brutalist-ui",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "k2",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "leader",
-                       "scope":  "shared",
-                       "source":  "lock:leader",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "merge-branch-to-main",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "minimalist-ui",
-                       "scope":  "shared",
-                       "source":  "lock:minimalist-ui",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "neat-freak",
-                       "scope":  "shared",
-                       "source":  "lock:neat-freak",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "nextjs-on-cloudflare",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "pixel2motion",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "prd-md",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "preflight-check",
-                       "scope":  "codex-only",
-                       "source":  "mcp:chanpin-publisher",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "product-plan-mindmap",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "publish-project",
-                       "scope":  "codex-only",
-                       "source":  "mcp:chanpin-publisher",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "redesign-existing-projects",
-                       "scope":  "shared",
-                       "source":  "lock:redesign-existing-projects",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "review-requirements",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "sandbox-migrate-to-next",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "sandbox-next",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "sandbox-stable",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "security-and-hardening",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "skills-governance-audit",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "stageshow",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "stitch-design-taste",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "tdd",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "turnstile-spin",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "web-perf",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "windows-static-deploy",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "workers-best-practices",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "workers-profiling",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "wrangler",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "zentao-bug",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   },
-                   {
-                       "name":  "zentao-requirement",
-                       "scope":  "shared",
-                       "source":  "local:managed",
-                       "owner":  "local",
-                       "status":  "active"
-                   }
-               ]
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T01:22:18-08:00",
+  "skills": [
+    {
+      "name": "agent-reach",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "author-agents-md",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "baoyu-design",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "commit-work",
+      "scope": "shared",
+      "source": "lock:commit-work",
+      "owner": "shared",
+      "status": "active"
+    },
+    {
+      "name": "design-taste-frontend",
+      "scope": "shared",
+      "source": "lock:design-taste-frontend",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "find-skills",
+      "scope": "shared",
+      "source": "lock:find-skills",
+      "owner": "shared",
+      "status": "active"
+    },
+    {
+      "name": "global-skill-sync",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "grill-me",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "herdr",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "impeccable",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "neat-freak",
+      "scope": "shared",
+      "source": "lock:neat-freak",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "skills-governance-audit",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    }
+  ]
 }
