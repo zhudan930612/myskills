@@ -1,5 +1,12 @@
 # 技能维护交接
 
+## 2026-11-28 · 新增 agent-collab（多 agent 协作）
+
+- 新增共享技能 `skills/agent-collab`：用户明确要求交叉验证、审查、验收或独立起草时，主 agent 用 `scripts/agent-ask.mjs` 把任务只读地派给 Gemini（agy）、Codex 或 Claude，收回意见后核实、合并成一份。脚本用 Node 写，Windows / macOS 通用；使用者需要 Node 18+，以及至少一家的命令行工具已安装、已登录。
+- Windows 上实测通过：三家都调通；写入被硬拦截；凭据类文件不复制；材料里的客户端配置和 CLAUDE.md / AGENTS.md 不会被对方加载；真实项目文件不变；临时文件集中在 `<系统临时目录>/agent-ask/`，并自动清理。macOS 尚未实测。细节和坑见技能的 `references/pitfalls.md`。
+- 坑：`~/.claude/skills/` 里现在有个 `synced` 目录，是 Claude Code 存放从 claude.ai 同步下来的技能的地方，属于真实目录，不是 junction。`skills-sync.ps1` 会把客户端里不在清单上的条目当多余条目，用 `Remove-Item -Recurse -Force` 删掉，跑同步会连它的内容一起删。已修：`skills/global-skill-sync/scripts/` 和 `tools/` 下的 `skills-sync.ps1`、`skills-audit.ps1` 四个脚本都把 Claude 的放行列表改为 `@('synced')`；改后预演里没有删除动作，正式同步加严格审计结果是 0 blocking、0 warning，`synced` 完好。以后 Claude Code 如果再往 `~/.claude/skills/` 里加自己的目录，同样要先加进放行列表，再跑同步。
+- 这次的改动还没有 git 提交。
+
 ## 2026-11-28 · 共享技能精简到 12 个
 
 - 按用户指定只保留 grill-me、commit-work、neat-freak、author-agents-md、design-taste-frontend、impeccable、baoyu-design、global-skill-sync、skills-governance-audit、find-skills、herdr、agent-reach；其余 56 个共享技能目录、manifest 和 .skill-lock 条目都已删除。删除前的版本在 Git 提交 9154be5，可从这里恢复。
