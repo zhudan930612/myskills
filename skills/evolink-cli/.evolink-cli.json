@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "cli_version": "0.13.0",
+  "files": {
+    "references/capabilities.md": "6517dab3fc5aa6bd43a91f98042f6c846d1e6522604e4a696ac02c16b9d996f4",
+    "references/media-workflows.md": "6994d9664707114a9e61cd12a071691002075c636e3fe1bed21266731314dd74",
+    "references/usage-and-budget.md": "0f06953d9d6718f3cbec9d706cfe3f012ce304389d6a56982fc652896191bcdf",
+    "SKILL.md": "bf31255bec2d78afa43ba3af6fb0d1bbd6cc80a57cd8951996ece5b9ec741c7f"
+  }
+}

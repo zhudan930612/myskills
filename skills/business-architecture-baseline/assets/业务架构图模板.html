@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>业务架构图</title>
+<link href="data:," rel="icon"/>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#233b50;background:#edf2f6;--muted:#536b7d;--line:#d2dee7}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,h4,p{margin:0}
+#viewport{padding:24px;overflow:auto}#stage{position:relative;margin:auto}
+#diagram{width:1760px;padding:28px 32px 24px;background:#fff;transform-origin:top left;box-shadow:0 3px 18px #1c405812}
+
+/* 标题 */
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:16px;border-bottom:2px solid #233b50;margin-bottom:18px}
+.heading h1{font-size:30px;letter-spacing:1px;line-height:1.5}
+.heading .sub{font-size:15px;color:var(--muted);margin-top:4px}
+.edition{text-align:right;flex-shrink:0}.edition strong{font-size:18px;color:#286ba8}.edition p{font-size:13px;line-height:1.7;color:var(--muted)}
+
+/* 配色：每层一种 */
+.orange{--accent:#a95521;--tint:#fff5ec;--border:#edcfb5;--card:#fffaf5}
+.blue{--accent:#286ba8;--tint:#f0f6fe;--border:#c5d9ef;--card:#f8fbff}
+.gray{--accent:#526e85;--tint:#f3f6f9;--border:#d2dee7;--card:#f8fafc}
+
+/* 两横一纵 */
+.architecture{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px}
+.layers{min-width:0}
+.layer{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--border);border-radius:10px}
+.rail{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:7px;background:var(--tint);color:var(--accent);font-size:20px;line-height:1.65;letter-spacing:1px;font-weight:700}
+.rail small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:6px}
+.content{min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel{padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.group-title{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:10px;font-size:15px;font-weight:700;color:var(--accent);line-height:1.7}
+.group-title span{font-size:13px;font-weight:400;color:var(--muted)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+
+/* 卡片 */
+.card{padding:12px;border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:7px;background:#fff;min-width:0}
+.card .id{font-size:12px;font-family:Consolas,monospace;color:var(--accent);opacity:.85}
+.card h3{font-size:17px;line-height:1.5;color:var(--accent);font-weight:600;margin-top:2px}
+.card p{margin-top:4px;font-size:14px;line-height:1.8;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:12px;line-height:1.6;padding:1px 8px;border-radius:10px;background:var(--tint);border:1px solid var(--border);color:var(--muted)}
+.tag b{font-weight:400;color:var(--accent)}
+.removed{opacity:.45}.removed h3,.removed .text{text-decoration:line-through}
+
+/* 层间连接 */
+.connector{display:flex;align-items:center;justify-content:center;gap:38px;padding:8px 0 8px 122px;min-height:36px;font-size:13px;color:var(--muted)}
+.connector b{font-size:19px;color:#6f8fa8;margin-right:8px}
+
+/* 边界：不做什么 */
+.boundary{display:flex;align-items:flex-start;gap:16px;padding:10px 12px;border:1px dashed #c98a5e;border-radius:7px;background:#fffaf6}
+.boundary h4{flex-shrink:0;font-size:15px;color:#a95521;line-height:1.8}
+.boundary ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;line-height:1.8;color:#6b4b35}
+.boundary .id{font-family:Consolas,monospace;font-size:12px;color:#a95521;margin-right:6px}
+
+/* 一纵：组织层级 */
+.levels{padding:18px 13px;background:#f3f6f9;border:1px solid #b5c5d4;border-radius:10px;display:flex;flex-direction:column;color:#526e85}
+.levels h2{font-size:21px;text-align:center;line-height:1.6}
+.levels>.scope{font-size:12px;text-align:center;line-height:1.8;margin-top:4px}
+.levels ol{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;justify-content:space-around;gap:34px;flex:1}
+.levels li{position:relative;padding:13px 8px;text-align:center;background:#fff;border:1px solid #d2dee7;border-radius:7px}
+.levels li:not(:last-child)::after{content:"↓";position:absolute;left:50%;transform:translateX(-50%);bottom:-30px;color:#6f8fa8;font-size:21px}
+.levels .id{font-size:12px;font-family:Consolas,monospace;color:#526e85;opacity:.85}
+.levels h3{font-size:17px;margin:2px 0 6px;color:#3f5a70}
+.levels li p{font-size:13px;line-height:1.8}
+
+/* 外部对接 */
+.external{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;margin-top:18px;padding-top:16px;border-top:2px dashed #bfccd6}
+.external .rail{font-size:17px}
+.external .card{background:#f8fafc}
+.dir{display:inline-block;font-size:12px;padding:0 7px;margin-left:6px;border-radius:9px;background:#fff;border:1px solid #b5c5d4;color:#526e85;font-weight:400;vertical-align:2px}
+
+.footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:14px;font-size:12px;line-height:1.8;color:#536b7d}
+.empty{font-size:14px;color:var(--muted);padding:4px 2px}
+
+@media(max-width:760px){#viewport{padding:12px}}
+@media print{@page{size:480mm 580mm;margin:7mm}body{background:#fff}#viewport{padding:0;overflow:visible}#stage{width:auto!important;height:auto!important;margin:0}#diagram{transform:none!important;box-shadow:none;padding:16px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<!--
+  使用方法：只改下面 <script> 里的 arch 数据，不改样式和版式。
+  - 编号格式：{业务线简称}-{代码}-{两位序号}，代码：参 端 层 模 接
+  - 编号与《{业务线}业务架构基线.md》的基线清单一一对应
+  - 条目取消的，加 removed: true，图上划线保留，不删除
+  - 以下数据仅为版式示意，请换成本业务线的实际内容
+-->
+<script>
+const arch = {
+  line: "示例业务线",
+  version: "v1.0",
+  date: "2026-11-22",
+  drafter: "PM 姓名",
+  reviewer: "业务负责人姓名",
+
+  // 1. 参与方
+  participants: [
+    { id: "示例-参-01", name: "政府部门", desc: "纳管备案、监督检查" },
+    { id: "示例-参-02", name: "建设与施工主体", desc: "开工备案、整改反馈" },
+    { id: "示例-参-03", name: "保险公司", desc: "承保、委托风险服务" },
+    { id: "示例-参-04", name: "事故预防服务机构", desc: "执行巡检和服务任务" }
+  ],
+
+  // 2. 用户端（users 填参与方编号）
+  ends: [
+    { id: "示例-端-01", name: "政府管理后台", type: "Web", users: ["示例-参-01"] },
+    { id: "示例-端-02", name: "主体小程序", type: "微信小程序", users: ["示例-参-02"] },
+    { id: "示例-端-03", name: "服务机构 APP", type: "APP", users: ["示例-参-04"] },
+    { id: "示例-端-04", name: "保险公司工作台", type: "Web", users: ["示例-参-03"] }
+  ],
+
+  // 4. 业务模块
+  modules: [
+    { id: "示例-模-01", name: "纳管备案", desc: "开工备案、信息核验、项目完结" },
+    { id: "示例-模-02", name: "保险投保", desc: "投保信息、保单关联" },
+    { id: "示例-模-03", name: "巡检巡查", desc: "检查任务、隐患登记" },
+    { id: "示例-模-04", name: "整改复核", desc: "整改反馈、复核完结" },
+    { id: "示例-模-05", name: "委托服务", desc: "委托任务、成果验收" },
+    { id: "示例-模-06", name: "统计分析", desc: "备案、隐患、服务统计" }
+  ],
+  // 4. 业务边界：不做什么
+  notDo: [
+    { id: "示例-模-N1", text: "不做施工许可审批" },
+    { id: "示例-模-N2", text: "不做保险理赔" },
+    { id: "示例-模-N3", text: "不做行政处罚" }
+  ],
+
+  // 5. 对外对接（dir：送出 / 接入 / 双向）
+  external: [
+    { id: "示例-接-01", name: "政府侧用户体系", data: "身份与组织信息", dir: "接入" },
+    { id: "示例-接-02", name: "保险公司业务系统", data: "保单信息、服务成果", dir: "双向" },
+    { id: "示例-接-03", name: "气象服务", data: "气象预警", dir: "接入" }
+  ],
+
+  // 3. 组织层级（从上到下）
+  levels: [
+    { id: "示例-层-01", name: "市级", scope: "查看全市数据<br>统筹检查任务" },
+    { id: "示例-层-02", name: "区级", scope: "管理本区项目<br>分发检查任务" },
+    { id: "示例-层-03", name: "街道", scope: "管理本街道项目<br>执行巡查复核" }
+  ]
+};
+</script>
+
+<main id="viewport"><div id="stage"><article id="diagram">
+  <header class="heading">
+    <div><h1 id="title"></h1><p class="sub">业务架构基线 · 只含参与方、用户端、组织层级、业务模块、对外对接</p></div>
+    <div class="edition"><strong id="ver"></strong><p id="meta"></p></div>
+  </header>
+
+  <div class="architecture">
+    <div class="layers">
+      <section class="layer orange">
+        <h2 class="rail">参与方<br>与用户端<small>1 · 2</small></h2>
+        <div class="content">
+          <section class="panel"><div class="group-title">参与方<span>组织类型及职责</span></div><div class="grid" id="participants"></div></section>
+          <section class="panel"><div class="group-title">用户端<span>标签 = 给哪些参与方用</span></div><div class="grid" id="ends"></div></section>
+        </div>
+      </section>
+
+      <div class="connector"><span><b aria-hidden="true">↓</b>参与方通过各端使用业务模块</span></div>
+
+      <section class="layer blue">
+        <h2 class="rail">业务模块<br>及边界<small>4</small></h2>
+        <div class="content">
+          <section class="panel"><div class="group-title">业务模块<span>只到模块，不到功能点</span></div><div class="grid" id="modules"></div></section>
+          <section class="boundary"><h4>不做什么</h4><ul id="notdo"></ul></section>
+        </div>
+      </section>
+    </div>
+
+    <aside class="levels">
+      <h2>组织层级</h2>
+      <p class="scope">3 · 从上到下<br>每层能看到、管理的数据</p>
+      <ol id="levels"></ol>
+    </aside>
+  </div>
+
+  <section class="external gray">
+    <h2 class="rail">对外对接<small>5</small></h2>
+    <div class="grid" id="external"></div>
+  </section>
+
+  <div class="footer">
+    <span>本图只表示业务架构基线，不含主链路流程和技术架构。卡片编号与基线清单一一对应；划线的条目已取消。</span>
+    <span id="foot"></span>
+  </div>
+</article></div></main>
+
+<script>
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const br = s => esc(s).replace(/&lt;br&gt;/g, "<br>");
+  const all = {};
+  [].concat(arch.participants, arch.ends, arch.modules, arch.external, arch.levels)
+    .forEach(x => { if (x && x.id) all[x.id] = x; });
+  const label = id => all[id] ? all[id].name : id;
+  const rm = x => x.removed ? " removed" : "";
+  const tags = ids => (ids && ids.length)
+    ? `<div class="tags">${ids.map(i => `<span class="tag" title="${esc(i)}"><b>${esc(label(i))}</b></span>`).join("")}</div>` : "";
+  const fill = (el, items, render, maxCols = 6) => {
+    const box = document.getElementById(el);
+    if (!items || !items.length) { box.innerHTML = '<div class="empty">无</div>'; return; }
+    box.style.setProperty("--cols", Math.min(items.length, maxCols));
+    box.innerHTML = items.map(render).join("");
+  };
+
+  document.title = `${arch.line}业务架构图 ${arch.version}`;
+  document.getElementById("title").textContent = `${arch.line}业务架构图`;
+  document.getElementById("ver").textContent = `版本 ${arch.version}`;
+  document.getElementById("meta").innerHTML = `${esc(arch.date)}<br>起草：${esc(arch.drafter)} · 核对：${esc(arch.reviewer)}`;
+  document.getElementById("foot").textContent = `${arch.line} · ${arch.version}`;
+
+  fill("participants", arch.participants, x =>
+    `<section class="card${rm(x)}"><div class="id">${esc(x.id)}</div><h3>${esc(x.name)}</h3><p>${br(x.desc)}</p></section>`);
+
+  fill("ends", arch.ends, x =>
+    `<section class="card${rm(x)}"><div class="id">${esc(x.id)}</div><h3>${esc(x.name)}</h3><p>${esc(x.type)}</p>${tags(x.users)}</section>`);
+
+  fill("modules", arch.modules, x =>
+    `<section class="card${rm(x)}"><div class="id">${esc(x.id)}</div><h3>${esc(x.name)}</h3><p>${br(x.desc)}</p></section>`);
+
+  const nd = document.getElementById("notdo");
+  nd.innerHTML = (arch.notDo && arch.notDo.length)
+    ? arch.notDo.map(x => `<li class="${rm(x).trim()}"><span class="id">${esc(x.id)}</span><span class="text">${esc(x.text)}</span></li>`).join("")
+    : "<li>无</li>";
+
+  document.getElementById("levels").innerHTML = (arch.levels && arch.levels.length)
+    ? arch.levels.map(x => `<li class="${rm(x).trim()}"><div class="id">${esc(x.id)}</div><h3>${esc(x.name)}</h3><p>${br(x.scope)}</p></li>`).join("")
+    : "<li>无</li>";
+
+  fill("external", arch.external, x =>
+    `<section class="card${rm(x)}"><div class="id">${esc(x.id)}</div><h3>${esc(x.name)}<span class="dir">${esc(x.dir)}</span></h3><p>${br(x.data)}</p></section>`, 4);
+
+  // 按窗口宽度等比缩放
+  const diagram = document.getElementById("diagram"), stage = document.getElementById("stage"), viewport = document.getElementById("viewport");
+  function resize() {
+    const css = getComputedStyle(viewport);
+    const available = viewport.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const scale = Math.min(1, Math.max(.1, available / 1760));
+    diagram.style.transform = `scale(${scale})`;
+    stage.style.width = `${1760 * scale}px`;
+    stage.style.height = `${diagram.offsetHeight * scale}px`;
+  }
+  window.addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(diagram);
+  document.fonts.ready.then(resize);
+  resize();
+})();
+</script>
+</body>
+</html>

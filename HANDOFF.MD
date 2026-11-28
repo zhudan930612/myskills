@@ -1,5 +1,30 @@
 # 技能维护交接
 
+## 2026-11-19 · 钉钉 MCP
+
+- dingtalk-mcp 安装在 Codex 用户级技能目录，manifest 登记为 codex-only，让后续技能维护识别这项专属安装。Codex App Server 已发现并启用它。
+- 检查钉钉 OAuth 接入时，普通浏览器打开 MCP 端点返回 401 是预期行为。用已授权的客户端读取工具列表来验证可用能力。静态抓取钉钉 MCP 市场时仅看到页面外壳，核对服务详情时使用可交互页面。
+- 市场的服务详情可能在新标签打开。已实测钉钉日历详情页的「工具」标签能列出实际工具。Codex 的 OAuth 登记状态只用于诊断，实际能力以已授权连接返回的工具清单为准。
+
+## 2026-11-10：微信表情制作与上架拆分
+
+- 新增共享wechat-sticker-create，现有wechat-sticker-publish收敛为上架。规范归档/基线、检查脚本、技术校验器与交付约定共用原publish目录；两技能配套安装，旧脚本路径兼容。预览帧职责分本地选择与平台落实，项目现役引用已同步。
+- 五客户端全部同步，严格审计0 blocking/0 warning。shared69，Claude/Cursor/Gemini/pi各69，Codex72（.system和两项原专属）；只新增create登记，原登记保持不变。
+- 两技能结构校验、原验证器12用例、项目结构及迁移完整性检查通过；44个规范/脚本原文件未变。未制作素材、未操作后台、未刷新/接受规范基线，保留其他未提交修改，未做Git提交。
+
+## 2026-11-09：微信表情自动投稿技能
+
+- 新增共享技能 `skills/wechat-sticker-publish`，将已实测的内置浏览器动态专辑上传流程整理为素材校验、填表、提交和状态核验。静态专辑/单品按同类页面适配，特效明确需单独核实，不宣称已实测。
+- 包含 Pillow 只读素材校验器与manifest、规格、浏览器参考；不绑定杏耳猫、Dawn、固定浏览器ID或用户文件路径，不把历史授权写成未来投稿许可。
+- 同步前核对五客户端已有junction，无额外条目；自动补登记一项，严格审计0 blocking/0 warning。共享68项；Codex71项（含.system及两项专属）；Claude/Cursor/Gemini/pi各68项，均同步成功。
+- 保留既有未提交改动，未执行Git提交。只修改/新增本技能及所需登记、交接。
+
+## 2026-11-05：Creem 官方技能安装
+
+- `creem` 0.1.0 的原版 SKILL.md、配套 HEARTBEAT.md 从 https://creem.io/ 下载到共享源 `skills/creem`；来源及逐文件 SHA-256 已登记到 `.skill-lock.json`，manifest 使用 `lock:creem`。官网直接提供 Markdown，不适用 GitHub 仓库安装器。
+- 已同步 Codex、Cursor、Gemini、pi 并通过严格审计（0 blocking / 0 warning）。Claude 的 `C:\Users\zhudan\.claude\skills` 不存在，本轮跳过；初始化该客户端后再运行同步。
+- 同步脚本可能移除非登记目录，运行前先用 `skills-sync.ps1 -DryRun` 核对。本轮计划仅新增四个 creem junction。配套 HEARTBEAT.md 只是参考文件，安装不代表启用定时监控、CLI 登录或付款操作。
+
 ## 2026-10-29：共享技能与 Agent Reach 1.6
 
 - Agent Reach 1.5 → 1.6 使用 uv 安装及 setup；共享技能已重新加回本地中文描述和“专门平台技能优先”的选路。上游 setup/update 可能重写 SKILL.md，升级后应重新核对本地定制。

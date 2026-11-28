@@ -111,6 +111,31 @@
       "installedAt": "2026-08-04T08:34:43.566Z",
       "updatedAt": "2026-10-29T10:00:53.790440+00:00",
       "sourceRef": "12af471f627f866411b4bd785b19646d3672784c"
+    },
+    "stageshow": {
+      "source": "benjitaylor/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/benjitaylor/skills.git",
+      "skillPath": "stageshow/SKILL.md",
+      "skillFolderHash": "5f24a58c1b28ba9d208e576e3c6267ccd1fc1769",
+      "installedAt": "2026-11-02T09:13:56.907Z",
+      "updatedAt": "2026-11-02T09:13:56.907Z"
+    },
+    "creem": {
+      "source": "creem.io",
+      "sourceType": "url",
+      "sourceUrl": "https://creem.io/SKILL.md",
+      "skillPath": "SKILL.md",
+      "version": "0.1.0",
+      "installedAt": "2026-11-05T08:24:39.601Z",
+      "updatedAt": "2026-11-05T08:24:39.601Z",
+      "fileHashes": {
+        "SKILL.md": "937d2aa833c70e0be7e750fd68b2f7c865b08bc008de7739ece81c66e57ac692",
+        "HEARTBEAT.md": "84389a9a82f1c6eebe94360fd149acd6709867b6d8ac3abd525b6170f17cd6a9"
+      },
+      "companionUrls": {
+        "HEARTBEAT.md": "https://creem.io/HEARTBEAT.md"
+      }
     }
   },
   "dismissed": {
