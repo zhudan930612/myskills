@@ -3,7 +3,7 @@ name: agent-reach
 description: "检索互联网或读取支持平台的内容；专门平台技能适用时优先使用，不用于发帖等写操作。用户明确要求时也可管理 Agent Reach 的安装、渠道和状态。"
 metadata:
   homepage: https://github.com/Panniantong/Agent-Reach
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # Agent Reach
