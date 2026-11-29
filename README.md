@@ -18,74 +18,26 @@
 └── README.md
 ```
 
-## 技能清单（37 个）
+## 技能清单（12 个）
 
-### 📋 需求与流程
-
-| 技能 | 用途 |
-| --- | --- |
-| `prd-md` | 自由对话式需求收集，对抗歧义，产出可验收的需求文档 |
-| `review-requirements` | 审查需求文档质量（8 维度），输出问题清单，只审查不重写 |
-| `dev-flow` | 需求定稿后的开发流程编排：编码 subagent → 验收 subagent → 失败分类迭代 |
-| `product-plan-mindmap` | 产品方案交互导图与同源文档 |
-| `leader` | 把一句话想法拆成 agent 能独立跑完的目标任务书 |
-| `author-agents-md` | 依据 OpenAI harness 工程文档生成 / 审查仓库 AGENTS.md |
-| `grill-me` | 拷打方案、文档、设计，直到决策树每个分支达成共识 |
-
-### 🎨 前端设计
+以 `skills-manifest.json` 为准；下表用途摘自各技能 SKILL.md 的 description。
 
 | 技能 | 用途 |
 | --- | --- |
-| `frontend-design` | 生成有设计质感、避免 AI 模板感的前端界面与组件 |
-| `design-taste-frontend` | 反模板（anti-slop）落地页 / 作品集 / 改版（v2 实验版） |
-| `design-taste-frontend-v1` | design-taste-frontend 的 v1 存档版（需精确兼容时用） |
-| `gpt-taste` | GPT/Codex 更激进变体：更高布局方差、强 GSAP 方向 |
-| `image-to-code` | 先出参考图 → 分析 → 再实现前端 |
-| `redesign-existing-projects` | 现有网站 / 应用升级到高级品质，不破坏功能 |
-| `high-end-visual-design` | 高端代理级视觉设计：字体、留白、阴影、动效标准 |
-| `minimalist-ui` | 编辑风格极简界面：暖色单色、排版对比、扁平 bento |
-| `industrial-brutalist-ui` | 工业粗野风：瑞士排版、强对比、实验性布局 |
-| `stitch-design-taste` | 迭代语义设计系统，产出 agent 友好的 DESIGN.md |
-| `brandkit` | 品牌套件图：配色、字体、身份应用 |
-| `imagegen-frontend-web` | 网页设计参考图（hero/落地/多 section，防 slop 美术方向） |
-| `imagegen-frontend-mobile` | 移动端屏幕与流程设计参考图 |
-| `impeccable` | 前端全面打磨：UX 审查、视觉层级、可访问性、微交互 |
-| `pixel2motion` | logo 位图 → 最小平滑 SVG → 品牌动效编排 → 独立 HTML 展示（Disney 12 原则 + QA 证据） |
+| `grill-me` | 用户要求拷打或压力测试方案时，追问假设、依据与依赖，并记录确认结论 |
+| `author-agents-md` | 生成、审查或精简 AGENTS.md |
+| `design-taste-frontend` | 设计、构建、改版或审查网站与应用界面 |
+| `impeccable` | 审查或改进现有前端的视觉层级、交互、响应式与可访问性 |
+| `baoyu-design` | 以自包含 HTML 制作或修改视觉设计产物（UI 稿、原型、落地页、仪表盘、幻灯片等）及设计系统 |
+| `commit-work` | 暂存改动、拆分提交或创建 Git 提交及提交说明 |
+| `agent-reach` | 检索互联网或读取支持平台的内容；管理 Agent Reach 的安装、渠道和状态 |
+| `find-skills` | 寻找或安装能完成特定任务的技能 |
+| `global-skill-sync` | 新增、移除技能或调整登记、链接后，同步共享技能并校验一致性（触发词：同步技能） |
+| `skills-governance-audit` | 审计技能登记、客户端链接、触发边界与使用证据 |
+| `neat-freak` | 开发收尾或知识交接时，核对文档、规则与实际实现，整理残留 |
+| `herdr` | 用户明确要求时操作 Herdr 的窗格、标签和代理（需要 HERDR_ENV=1） |
 
-### 🏗️ 工程与架构
-
-| 技能 | 用途 |
-| --- | --- |
-| `api-and-interface-design` | 稳定的 API / 模块边界 / 前后端契约设计 |
-| `codebase-design` | 深模块（deep module）设计的共享词汇 |
-| `code-simplification` | 简化代码提升可读性与可维护性，不改变行为 |
-| `improve-codebase-architecture` | 扫描代码库加深机会，输出 HTML 报告并逐项拷打 |
-| `security-and-hardening` | 对输入、认证、存储、第三方集成的安全加固 |
-| `tdd` | 测试驱动开发（red-green-refactor）与集成测试 |
-| `commit-work` | 高质量 git 提交：审阅、拆分、Conventional Commits |
-| `merge-branch-to-main` | 功能分支合并到 main 的完整流程（管理员验收制协作） |
-
-### 🔍 研究与检索
-
-| 技能 | 用途 |
-| --- | --- |
-| `agent-reach` | 全网调研 / 多平台内容获取（小红书、X、B 站、Reddit、GitHub 等 15 平台） |
-| `find-skills` | 发现并安装可用技能 |
-
-### 🛠️ 工具与治理
-
-| 技能 | 用途 |
-| --- | --- |
-| `global-skill-sync` | 跨客户端技能同步 + 一致性校验（触发词：同步技能） |
-| `skills-governance-audit` | 检查跨模型技能治理是否符合统一管理规范 |
-
-### 🧠 输出与习惯
-
-| 技能 | 用途 |
-| --- | --- |
-| `i-have-adhd` | 面向 ADHD 读者的输出规则：行动先行、分步、时间估计、可见进度 |
-| `herdr` | 控制 Herdr 终端复用器（要求 HERDR_ENV=1） |
-| `neat-freak` | 知识治理收尾：文档、规则、记忆与代码实际状态对齐 |
+已移除的技能可从 git 历史恢复，恢复点见 [HANDOFF.MD](HANDOFF.MD)。
 
 ## 技能来源
 
@@ -113,7 +65,7 @@ powershell -File tools/skills-audit.ps1
 
 ## 维护约定
 
-1. **改技能 = 改 `skills/<name>/SKILL.md`**，改完运行 `skills-sync.ps1` 同步。
-2. 新增 / 移除技能后，同步更新 `skills-manifest.json` 与 `.skill-lock.json`。
+1. **改技能 = 改 `skills/<name>/SKILL.md`**；内容修改经 junction 立即生效，不必同步。
+2. 新增 / 移除技能后，同步更新 `skills-manifest.json` 与 `.skill-lock.json`，先 `-DryRun` 预演再同步。客户端里由客户端自己管理的目录（Claude 的 `synced`、Codex 的 `.system`）在同步脚本的放行名单里，不会被删。
 3. 每次改动用 git 提交，提交信息遵循 Conventional Commits（如 `feat(skills): ...`、`fix(skills-xxx): ...`）。
 4. 移除技能前先确认没有客户端正在使用（pi 侧使用记录：`~/.pi/agent/skill-usage.jsonl`）。

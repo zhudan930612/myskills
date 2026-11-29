@@ -31,7 +31,7 @@ skills-audit.ps1 ──审计──► 校验目录 / 联接 / manifest / lock �
 
 读取 `skills-manifest.json`，取 `scope=shared` 且非 deprecated 的技能，对每个客户端目录：
 
-1. 删除客户端中不在共享清单内的多余技能目录（Codex 额外保留 `.system` 与 `codex-only` 技能）
+1. 删除客户端中不在共享清单内的多余技能目录（Claude 额外保留 `synced`；Codex 额外保留 `.system` 与 `codex-only` 技能）
 2. 为每个共享技能创建/修正 Junction 指向 `~/.agents/skills/<name>`
 
 ```powershell
