@@ -29,7 +29,7 @@ $clientDefs = @(
   },
   [pscustomobject]@{
     name = 'gemini'
-    skillsPath = Join-Path $homeDir '.gemini/skills'
+    skillsPath = Join-Path $homeDir '.gemini/config/skills'
     logs = @(
       [pscustomobject]@{ type = 'json-array-recursive'; path = Join-Path $homeDir '.gemini/tmp'; filter = 'logs.json'; textField = 'message' }
     )

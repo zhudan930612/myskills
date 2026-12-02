@@ -1,4 +1,4 @@
-param(
+﻿param(
   [switch]$DryRun,
   [switch]$ShowPaths,
   [string]$HomeDir,
@@ -114,6 +114,17 @@ function Sync-ManifestFromSharedRoot {
   }
 }
 
+function Remove-SafeDir {
+  param([string]$TargetDir)
+  $it = Get-Item -Force $TargetDir -ErrorAction SilentlyContinue
+  if (-not $it) { return }
+  if ($it.LinkType -eq 'Junction') {
+    [System.IO.Directory]::Delete($TargetDir)
+  } else {
+    Remove-Item -Recurse -Force $TargetDir
+  }
+}
+
 function Ensure-DirLink {
   param(
     [string]$LinkPath,
@@ -137,7 +148,7 @@ function Ensure-DirLink {
     if ($ok) {
       return
     }
-    Invoke-Change "Remove existing $LinkPath" { Remove-Item -Recurse -Force $LinkPath }
+    Invoke-Change "Remove existing $LinkPath" { Remove-SafeDir $LinkPath }
   }
 
   Invoke-Change "Create junction $LinkPath -> $TargetPath" {
@@ -152,12 +163,20 @@ function Sync-Client {
     [string[]]$AllowedExtraNames = @()
   )
 
+  $clientItem = Get-Item -Force $ClientPath -ErrorAction SilentlyContinue
+  if ($clientItem -and $clientItem.LinkType -eq 'Junction') {
+    $clientTarget = ($clientItem.Target | Select-Object -First 1)
+    if ($clientTarget -and ((Normalize-SkillSyncPath $clientTarget) -ieq (Normalize-SkillSyncPath $agentsSkills))) {
+      throw "Refusing to sync client path that is a junction to shared root: $ClientPath -> $agentsSkills"
+    }
+  }
+
   $existing = Get-ChildItem -Path $ClientPath -Directory -Force -ErrorAction SilentlyContinue
   foreach ($item in $existing) {
     # 跳过忽略列表中的技能
     if ($IgnoreSkills -contains $item.Name) { continue }
     if (($SharedNames -notcontains $item.Name) -and ($AllowedExtraNames -notcontains $item.Name)) {
-      Invoke-Change "Remove extra client skill $($item.FullName)" { Remove-Item -Recurse -Force $item.FullName }
+      Invoke-Change "Remove extra client skill $($item.FullName)" { Remove-SafeDir $item.FullName }
     }
   }
 
@@ -183,11 +202,12 @@ $manifestSync = Sync-ManifestFromSharedRoot -ManifestPath $manifestPath -SharedR
 $manifest = $manifestSync.Manifest
 $shared = @($manifest.skills | Where-Object { $_.scope -eq 'shared' -and $_.status -ne 'deprecated' -and ($IgnoreSkills -notcontains $_.name) } | ForEach-Object { $_.name })
 $codexOnly = @($manifest.skills | Where-Object { $_.scope -eq 'codex-only' -and $_.status -ne 'deprecated' -and ($IgnoreSkills -notcontains $_.name) } | ForEach-Object { $_.name })
+$geminiOnly = @($manifest.skills | Where-Object { $_.scope -eq 'gemini-only' -and $_.status -ne 'deprecated' -and ($IgnoreSkills -notcontains $_.name) } | ForEach-Object { $_.name })
 
 $clientDefs = @(
   @{ name = 'Claude'; path = $claudeSkills; extras = @('synced') },
   @{ name = 'Cursor'; path = $cursorSkills; extras = @() },
-  @{ name = 'Gemini'; path = $geminiSkills; extras = @() },
+  @{ name = 'Gemini'; path = $geminiSkills; extras = $geminiOnly },
   @{ name = 'Codex'; path = $codexSkills; extras = @('.system') + $codexOnly },
   @{ name = 'Pi'; path = $piSkills; extras = @() }
 )
@@ -206,7 +226,7 @@ foreach ($client in $clientDefs) {
   $syncedClients.Add($client.name) | Out-Null
 }
 
-Write-Output "Sync completed. shared=$($shared.Count), codex-only=$($codexOnly.Count), dryRun=$($DryRun.IsPresent), synced=$(@($syncedClients).Count), skipped=$(@($skippedClients).Count)"
+Write-Output "Sync completed. shared=$($shared.Count), codex-only=$($codexOnly.Count), gemini-only=$($geminiOnly.Count), dryRun=$($DryRun.IsPresent), synced=$(@($syncedClients).Count), skipped=$(@($skippedClients).Count)"
 Write-Output "Synced clients: $(if ($syncedClients.Count -gt 0) { $syncedClients -join ', ' } else { 'none' })"
 Write-Output "Skipped clients (missing dir): $(if ($skippedClients.Count -gt 0) { $skippedClients -join ', ' } else { 'none' })"
 

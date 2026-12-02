@@ -1,6 +1,6 @@
-{
+﻿{
   "version": 1,
-  "updatedAt": "2026-11-28T01:22:18-08:00",
+  "updatedAt": "2026-12-01T21:54:00-08:00",
   "skills": [
     {
       "name": "agent-reach",
@@ -31,6 +31,13 @@
       "status": "active"
     },
     {
+      "name": "deep-research",
+      "scope": "gemini-only",
+      "source": "github:google-gemini/demolab",
+      "owner": "gemini",
+      "status": "active"
+    },
+    {
       "name": "design-taste-frontend",
       "scope": "shared",
       "source": "lock:design-taste-frontend",
@@ -42,6 +49,13 @@
       "scope": "shared",
       "source": "lock:find-skills",
       "owner": "shared",
+      "status": "active"
+    },
+    {
+      "name": "gemini-frontend-design",
+      "scope": "gemini-only",
+      "source": "github:google-gemini/demolab",
+      "owner": "gemini",
       "status": "active"
     },
     {
@@ -76,6 +90,27 @@
       "name": "neat-freak",
       "scope": "shared",
       "source": "lock:neat-freak",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "orca-cli",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "orca-computer-use",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
+      "name": "orchestration",
+      "scope": "shared",
+      "source": "local:managed",
       "owner": "local",
       "status": "active"
     },

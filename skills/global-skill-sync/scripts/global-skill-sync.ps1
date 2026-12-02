@@ -210,7 +210,7 @@ Write-Output "## $TXT_FOLDER_COUNTS"
 Write-Output "- shared (~/.agents/skills): $($counts.shared)"
 Write-Output "- claude (~/.claude/skills): $($counts.claude)"
 Write-Output "- cursor (~/.cursor/skills): $($counts.cursor)"
-Write-Output "- gemini (~/.gemini/skills): $($counts.gemini)"
+Write-Output "- gemini (~/.gemini/config/skills): $($counts.gemini)"
 Write-Output "- codex (~/.codex/skills): $($counts.codex)"
 Write-Output "- pi (~/.pi/agent/skills): $($counts.pi)"
 Write-Output ''

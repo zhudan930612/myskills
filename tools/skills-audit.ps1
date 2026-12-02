@@ -76,11 +76,13 @@ if (Test-Path $lockPath) {
 
 $shared = @()
 $codexOnly = @()
+$geminiOnly = @()
 $manifestNames = @()
 
 if ($manifest) {
   $shared = @($manifest.skills | Where-Object { $_.scope -eq 'shared' -and $_.status -ne 'deprecated' } | ForEach-Object { $_.name })
   $codexOnly = @($manifest.skills | Where-Object { $_.scope -eq 'codex-only' -and $_.status -ne 'deprecated' } | ForEach-Object { $_.name })
+  $geminiOnly = @($manifest.skills | Where-Object { $_.scope -eq 'gemini-only' -and $_.status -ne 'deprecated' } | ForEach-Object { $_.name })
   $manifestNames = @($manifest.skills | ForEach-Object { $_.name })
 
   foreach ($name in $shared) {
@@ -156,7 +158,7 @@ function Audit-ClientLinks {
 if ($manifest) {
   Audit-ClientLinks -ClientName 'Claude' -ClientPath $claudeSkills -ExpectedShared $shared -SharedRoot $agentsSkills -AllowedExtraNames @('synced')
   Audit-ClientLinks -ClientName 'Cursor' -ClientPath $cursorSkills -ExpectedShared $shared -SharedRoot $agentsSkills
-  Audit-ClientLinks -ClientName 'Gemini' -ClientPath $geminiSkills -ExpectedShared $shared -SharedRoot $agentsSkills
+  Audit-ClientLinks -ClientName 'Gemini' -ClientPath $geminiSkills -ExpectedShared $shared -SharedRoot $agentsSkills -AllowedExtraNames $geminiOnly
   Audit-ClientLinks -ClientName 'Codex' -ClientPath $codexSkills -ExpectedShared $shared -SharedRoot $agentsSkills -AllowedExtraNames (@('.system') + $codexOnly)
 }
 
@@ -212,6 +214,21 @@ if ($manifest) {
     }
     if (-not (Has-SkillMd $p)) {
       Add-Finding -Severity 'blocking' -Id 'codex-only-no-skillmd' -Message "codex-only skill missing SKILL.md: $name" -Paths @($p) -Fix 'Add SKILL.md in this codex-only skill.'
+    }
+  }
+
+  foreach ($name in $geminiOnly) {
+    $leak = Join-Path $agentsSkills $name
+    if (Test-Path $leak) {
+      Add-Finding -Severity 'blocking' -Id 'gemini-only-leak' -Message "gemini-only leaked into shared root: $name" -Paths @($leak) -Fix 'Move this skill out of shared root.'
+    }
+    $p = Join-Path $geminiSkills $name
+    if (-not (Test-Path $p)) {
+      Add-Finding -Severity 'warning' -Id 'gemini-only-missing' -Message "gemini-only skill missing: $name" -Paths @($p) -Fix 'Restore it under ~/.gemini/config/skills or adjust manifest scope.'
+      continue
+    }
+    if (-not (Has-SkillMd $p)) {
+      Add-Finding -Severity 'blocking' -Id 'gemini-only-no-skillmd' -Message "gemini-only skill missing SKILL.md: $name" -Paths @($p) -Fix 'Add SKILL.md in this gemini-only skill.'
     }
   }
 }

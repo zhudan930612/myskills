@@ -106,7 +106,7 @@ function Resolve-SkillSyncPaths {
     $GeminiPath,
     $env:GEMINI_SKILLS_DIR,
     $env:SKILL_SYNC_GEMINI_PATH,
-    $(if ($resolvedHomeDir) { Join-Path $resolvedHomeDir '.gemini/skills' })
+    $(if ($resolvedHomeDir) { Join-Path $resolvedHomeDir '.gemini/config/skills' })
   )
   $resolvedGeminiPath = Normalize-SkillSyncPath $resolvedGeminiPath
 
