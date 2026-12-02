@@ -15,12 +15,15 @@
 │   ├── skills-add.ps1      # 添加新技能
 │   ├── skills-audit.ps1    # 审计技能目录一致性
 │   └── path-resolution.ps1 # 路径解析公共模块（被其他脚本引用）
+├── HANDOFF.MD              # 交接状态、踩坑记录与历史恢复点
 └── README.md
 ```
 
-## 技能清单（12 个）
+## 技能清单（15 个共享 + 2 个 Gemini 专属）
 
 以 `skills-manifest.json` 为准；下表用途摘自各技能 SKILL.md 的 description。
+
+### 共享技能（`scope: shared`，15 个）
 
 | 技能 | 用途 |
 | --- | --- |
@@ -36,6 +39,16 @@
 | `skills-governance-audit` | 审计技能登记、客户端链接、触发边界与使用证据 |
 | `neat-freak` | 开发收尾或知识交接时，核对文档、规则与实际实现，整理残留 |
 | `herdr` | 用户明确要求时操作 Herdr 的窗格、标签和代理（需要 HERDR_ENV=1） |
+| `orca-cli` | 通过 `orca` CLI 操作 Orca worktree、终端、仓库、自动化及内置浏览器，或向其他 Agent 交接/发消息 |
+| `orca-computer-use` | 通过 `orca computer` 在后台操控本地应用或外部浏览器窗口 GUI（无 CLI/API 可用时兜底） |
+| `orchestration` | 派发并监管独立的 Orca worker（多分支/跨 Agent 并行改造、任务 DAG 与审批门） |
+
+### Gemini 专属技能（`scope: gemini-only`，2 个，位于 `~/.gemini/config/skills/`）
+
+| 技能 | 来源 | 用途 |
+| --- | --- | --- |
+| `deep-research` | `google-gemini/demolab` | 并行派发子 Agent 开展复杂主题的多视角深度调研、一手信源核验与引用报告汇总 |
+| `gemini-frontend-design` | `google-gemini/demolab` | 面向 Gemini 模型调校的网页与应用界面设计规范（视觉方向、排版、去装饰与视觉验收） |
 
 已移除的技能可从 git 历史恢复，恢复点见 [HANDOFF.MD](HANDOFF.MD)。
 
@@ -61,11 +74,11 @@ powershell -File tools/skills-add.ps1
 powershell -File tools/skills-audit.ps1
 ```
 
-也可以直接对 pi 说「同步技能」触发 `global-skill-sync` 技能代跑。
+也可以在各客户端直接说「同步技能」触发 `global-skill-sync` 技能代跑。
 
 ## 维护约定
 
 1. **改技能 = 改 `skills/<name>/SKILL.md`**；内容修改经 junction 立即生效，不必同步。
-2. 新增 / 移除技能后，同步更新 `skills-manifest.json` 与 `.skill-lock.json`，先 `-DryRun` 预演再同步。客户端里由客户端自己管理的目录（Claude 的 `synced`、Codex 的 `.system`）在同步脚本的放行名单里，不会被删。
+2. 新增 / 移除技能后，同步更新 `skills-manifest.json` 与 `.skill-lock.json`，先 `-DryRun` 预演再同步。客户端自管或专属目录（Claude 的 `synced`、Codex 的 `.system` 与 `codex-only`、Gemini `~/.gemini/config/skills` 下的 `gemini-only`）在同步脚本的放行名单里，不会被删。
 3. 每次改动用 git 提交，提交信息遵循 Conventional Commits（如 `feat(skills): ...`、`fix(skills-xxx): ...`）。
 4. 移除技能前先确认没有客户端正在使用（pi 侧使用记录：`~/.pi/agent/skill-usage.jsonl`）。

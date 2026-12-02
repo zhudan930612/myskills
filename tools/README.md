@@ -4,12 +4,12 @@
 
 ## 脚本清单
 
-| 脚本 | 行数 | 作用 | 可单独执行 |
-| --- | --- | --- | --- |
-| `path-resolution.ps1` | 182 | 路径解析公共模块（各客户端目录默认值 + 参数覆盖） | ❌ 被其他脚本引用 |
-| `skills-sync.ps1` | 135 | 将 `skills/` 同步到各客户端（建目录联接） | ✅ |
-| `skills-add.ps1` | 118 | 添加新技能（本地目录 / GitHub 仓库） | ✅ |
-| `skills-audit.ps1` | 327 | 一致性审计，输出分级报告 | ✅ |
+| 脚本 | 作用 | 可单独执行 |
+| --- | --- | --- |
+| `path-resolution.ps1` | 路径解析公共模块（各客户端目录默认值 + 参数覆盖） | ❌ 被其他脚本引用 |
+| `skills-sync.ps1` | 将 `skills/` 同步到各客户端（建目录联接） | ✅ |
+| `skills-add.ps1` | 添加新技能（本地目录 / GitHub 仓库） | ✅ |
+| `skills-audit.ps1` | 一致性审计，输出分级报告 | ✅ |
 
 ## 工作流关系
 
@@ -25,14 +25,14 @@ skills-audit.ps1 ──审计──► 校验目录 / 联接 / manifest / lock �
 
 ### path-resolution.ps1
 
-解析各客户端技能目录的默认路径，支持命令行参数覆盖（`-HomeDir` / `-AgentsRoot` / `-ClaudePath` / `-CursorPath` / `-GeminiPath` / `-CodexPath`）。被其他脚本 `dot-source` 引入，**不要单独运行**。
+解析各客户端技能目录的默认路径（其中 Gemini 默认路径为 `~/.gemini/config/skills`），支持命令行参数覆盖（`-HomeDir` / `-AgentsRoot` / `-ClaudePath` / `-CursorPath` / `-GeminiPath` / `-CodexPath`）。被其他脚本 `dot-source` 引入，**不要单独运行**。
 
 ### skills-sync.ps1 — 同步
 
 读取 `skills-manifest.json`，取 `scope=shared` 且非 deprecated 的技能，对每个客户端目录：
 
-1. 删除客户端中不在共享清单内的多余技能目录（Claude 额外保留 `synced`；Codex 额外保留 `.system` 与 `codex-only` 技能）
-2. 为每个共享技能创建/修正 Junction 指向 `~/.agents/skills/<name>`
+1. 删除客户端中不在共享清单内的多余技能目录（Claude 额外保留 `synced`；Codex 额外保留 `.system` 与 `codex-only`；Gemini `~/.gemini/config/skills` 额外保留 `gemini-only`）
+2. 为每个共享技能创建/修正 Junction 指向 `~/.agents/skills/<name>`（移除已有 Junction 时使用 `[System.IO.Directory]::Delete`，若客户端根目录本身是指向 `~/.agents/skills` 的 Junction 则拒绝同步）
 
 ```powershell
 # 实际同步
@@ -58,6 +58,7 @@ powershell -File tools/skills-sync.ps1 -ShowPaths
 - 本地来源：直接复制目录，要求目标含 `SKILL.md`
 - GitHub 来源：走 `npx skills add <repo> -g -y`，仅支持 shared 作用域
 - 自动写入 `skills-manifest.json`；shared 作用域同时写入 `.skill-lock.json`
+- `gemini-only` 技能目前直接放入 `~/.gemini/config/skills/` 并登记到 `skills-manifest.json`（`-Scope` 暂未扩展该选项）
 
 ```powershell
 # 从本地目录添加
@@ -76,7 +77,7 @@ powershell -File tools/skills-add.ps1 -Source owner/repo -Name my-skill
 | `-ShowPaths` | 输出路径解析结果 |
 | 路径覆盖参数 | 同 path-resolution |
 
-检查项：技能目录是否含 `SKILL.md`、客户端联接是否正确指向共享源、manifest 中 `lock:*` 技能是否在 `.skill-lock.json` 有记录。退出码 `0` = 通过。
+检查项：技能目录是否含 `SKILL.md`、客户端联接是否正确指向共享源、`codex-only` / `gemini-only` 专属作用域的泄漏与缺失校验、manifest 中 `lock:*` 技能是否在 `.skill-lock.json` 有记录。退出码 `0` = 通过。
 
 ```powershell
 powershell -File tools/skills-audit.ps1          # markdown 报告
