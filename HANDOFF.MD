@@ -4,8 +4,10 @@
 
 ## 当前状态与待决项（2026-12-01）
 
-- **现役规模**：15 个 `shared` 技能（含新增 `orca-cli`、`orca-computer-use`、`orchestration`）+ 2 个 `gemini-only` 技能（`deep-research`、`gemini-frontend-design`，位于 `~/.gemini/config/skills/`）。
+- **现役规模**：16 个 `shared` 技能（含新增 `orca-cli`、`orca-computer-use`、`orchestration`、`cross-check`）+ 2 个 `gemini-only` 技能（`deep-research`、`gemini-frontend-design`，位于 `~/.gemini/config/skills/`）。
 - **目录与校验**：Gemini 已统一使用 `~/.gemini/config/skills`（真实目录 + 单技能 Junction，已清理 `~/.gemini/skills` 与 `~/.gemini/antigravity/skills`）；`global-skill-sync.ps1 -Strict` 与 `tools/skills-audit.ps1 -Strict` 均通过（0 阻断、0 警告）。
+- **新增 `cross-check`（2026-12-03）**：多 agent 交叉验证。主 agent 用 `scripts/dispatch.mjs` 把任务派给 codex / agy / claude，在一次性的 git worktree（非 git 时复制材料）里并行运行；默认只读，exec 模式交回补丁。三家的连通、只读硬拦截、补丁可应用、清理均已在 Windows 实测通过，细节见技能的 `references/pitfalls.md`。这是重新设计的，不是恢复 11-28 删掉的 `agent-collab`。
+- **orchestration 描述已本地修改**：删掉了“Have Codex (or Claude) review this and report back means an Orca worker”那句，改为跨 agent 审查和交叉验证归 `cross-check`。Orca 升级或重装技能（`.orca-skill-digests/orchestration`）可能会把这句恢复，升级后要检查 description。
 - **待决项**：
   - `~/.copilot/skills/agent-reach`（2026-10-29 由 Agent Reach setup 新建，不在 manifest 托管范围），待确认清理或保留。
 

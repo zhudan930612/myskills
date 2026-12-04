@@ -31,6 +31,13 @@
       "status": "active"
     },
     {
+      "name": "cross-check",
+      "scope": "shared",
+      "source": "local:managed",
+      "owner": "local",
+      "status": "active"
+    },
+    {
       "name": "deep-research",
       "scope": "gemini-only",
       "source": "github:google-gemini/demolab",

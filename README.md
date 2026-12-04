@@ -19,11 +19,11 @@
 └── README.md
 ```
 
-## 技能清单（15 个共享 + 2 个 Gemini 专属）
+## 技能清单（16 个共享 + 2 个 Gemini 专属）
 
 以 `skills-manifest.json` 为准；下表用途摘自各技能 SKILL.md 的 description。
 
-### 共享技能（`scope: shared`，15 个）
+### 共享技能（`scope: shared`，16 个）
 
 | 技能 | 用途 |
 | --- | --- |
@@ -42,6 +42,7 @@
 | `orca-cli` | 通过 `orca` CLI 操作 Orca worktree、终端、仓库、自动化及内置浏览器，或向其他 Agent 交接/发消息 |
 | `orca-computer-use` | 通过 `orca computer` 在后台操控本地应用或外部浏览器窗口 GUI（无 CLI/API 可用时兜底） |
 | `orchestration` | 派发并监管独立的 Orca worker（多分支/跨 Agent 并行改造、任务 DAG 与审批门） |
+| `cross-check` | 让 codex / agy / claude 中的另外几家在隔离副本里审查、核对或独立出方案（可写时交回补丁），收回后核实、汇总（触发词：让其他两个 AI 审查、让 codex/agy 看看、交叉验证） |
 
 ### Gemini 专属技能（`scope: gemini-only`，2 个，位于 `~/.gemini/config/skills/`）
 
