@@ -10,7 +10,7 @@
 | **agy** | `agy --settings <json> --print-timeout Ns --output-format json -p <提示>`，settings 里 deny `write_file/command/execute_url/mcp`，另在副本的 `.agents/hooks.json` 里用 PreToolUse 钩子拦写入和间接工具 | settings 里不再 deny 写入，加 `--mode accept-edits`；命令、联网、子代理照样拦 |
 | **claude** | `claude -p <提示> --output-format json --no-session-persistence --strict-mcp-config --setting-sources user --settings <json> --permission-mode manual --tools Read,Glob,Grep` | `--tools Read,Glob,Grep,Edit,Write --permission-mode acceptEdits`；Bash 等仍然 deny |
 
-所有子进程都会设 `CROSS_CHECK_DEPTH=1`（防连锁派发），把 `TMP/TEMP/TMPDIR` 指向专用目录，并去掉 `CLAUDECODE`、`CLAUDE_CODE_*` 这些环境变量。
+所有子进程都会设 `CROSS_CHECK_DEPTH=1`（防连锁派发），把 `TMP/TEMP/TMPDIR` 指向专用目录，去掉 `CLAUDECODE`、`CLAUDE_CODE_*` 和所有 `GIT_*` 环境变量，再把 `GIT_OBJECT_DIRECTORY` 指向临时对象库（git 副本时）。提示词以 `[cross-check]` 开头。
 
 ## 模型
 
@@ -25,7 +25,7 @@
 优先级：`--model` / `--effort` 高于环境变量 `CROSS_CHECK_<CODEX|AGY|CLAUDE>_MODEL` / `_EFFORT`，环境变量高于默认值。多家时分别指定，写成 `--model codex=... --model agy=...`。默认模型不可用时，脚本会改用该工具自己的默认模型重跑一次并给出警告；用户显式指定的模型不会自动退回。
 
 - **codex**：可用模型见 `~/.codex/models_cache.json`，目前有 `gpt-6.2-sol`、`gpt-6.2-astra`、`gpt-6.1-terra`、`gpt-6.1-sol`、`gpt-6-astra`、`gpt-6-sol`、`gpt-6-luna`、`gpt-5.6-luna`。档位可选 low / medium / high / xhigh / max，脚本用 `-c model_reasoning_effort=...` 传进去。实际模型从 stderr 读取。
-- **agy**：用 `agy models` 查看。目前有 `gemini-4-neon-*`、`gemini-4-carbon-*`、`gemini-4-hydrogen-*`、`gemini-pro-orchestrator*`，**也有 `claude-opus-5-5-*`、`claude-sonnet-5-5-*`**。所以默认固定用 Gemini 模型，保证交叉验证时是另一家的模型。脚本确认不了 agy 实际用的模型，会写“未确认”。
+- **agy**：用 `agy models` 查看。目前有 `gemini-4-neon-*`、`gemini-4-carbon-*`、`gemini-4-hydrogen-*`、`gemini-pro-orchestrator*`，**也有 `claude-opus-5-5-*`、`claude-sonnet-5-5-*`**。所以默认固定用 Gemini 模型，保证交叉验证时是另一家的模型。档位是模型名的后缀，不能和 `--effort` 同时用（会报 conflicts），脚本会把 `--effort` 换进模型名（`max` 当作 `xhigh`）。脚本确认不了 agy 实际用的模型，会写“未确认”。
 - **claude**：可以用别名 `opus` / `sonnet` / `fable`，也可以写完整 ID。档位可选 low / medium / high / xhigh / max。实际模型从 JSON 输出的 `modelUsage` 读取。
 
 ## 安装和登录

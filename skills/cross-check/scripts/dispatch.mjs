@@ -8,29 +8,37 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const AGENTS = ['codex', 'agy', 'claude'];
+const ALIAS = { codex: 'codex', agy: 'agy', gemini: 'agy', antigravity: 'agy', claude: 'claude' };
+const normAgent = (s) => ALIAS[String(s || '').trim().toLowerCase()] || null;
 const MODES = ['review', 'draft', 'verify', 'exec'];
 const ROOT = path.join(os.tmpdir(), 'cross-check');
 const RESULTS = path.join(ROOT, 'results');
 const TASK_NAME = '_cross-check-task.md';
-const PROMPT = `读取当前目录下的 ${TASK_NAME}，严格按其中的要求完成任务。你的最终回复就是交回的完整答复，用中文。`;
+// 开头的标记让协作方会话的标题可识别（agy 用提示词当标题），兜底清理只认带这个标记的会话
+const PROMPT_TAG = '[cross-check]';
+const PROMPT = `${PROMPT_TAG} 读取当前目录下的 ${TASK_NAME}，严格按其中的要求完成任务。你的最终回复就是交回的完整答复，用中文。`;
 const IS_WIN = process.platform === 'win32';
+const PID_TAG = `p${process.pid}`; // 资源名里带上本进程 PID，兜底清理时跳过仍在运行的调用
 
 // 默认模型和档位（所有模式通用）。优先级：--model/--effort > 环境变量 CROSS_CHECK_<AGENT>_MODEL/_EFFORT > 这里。
 // 默认模型不可用时自动退回该工具自己的默认模型重试一次；用户显式指定的不退回。
 const DEFAULTS = {
   codex: { model: 'gpt-6-astra', effort: 'high' },
-  agy: { model: 'gemini-4-neon-high', effort: '' }, // agy 的档位写在模型名里
+  agy: { model: 'gemini-4-neon-high', effort: '' }, // agy 的档位写在模型名后缀里，见 agyModel()
   claude: { model: 'claude-opus-5-5', effort: 'high' },
 };
-const MODEL_UNAVAILABLE = /model[^\n]{0,80}(not found|unknown|invalid|not available|unavailable|unsupported|does not exist|may not exist|not supported|not recognized|no access)|issue with the selected model|(unknown|invalid|unsupported) model|not have access to (this|the) model|requires usage credits|模型[^\n]{0,20}(不存在|不可用|无效)/i;
+const MODEL_UNAVAILABLE = /model[^\n]{0,80}(not found|unknown|not available|unavailable|unsupported|does not exist|may not exist|not supported|not recognized|no access)|is not recognized as a known model|issue with the selected model|(unknown|unsupported) model|not have access to (this|the) model|requires usage credits|模型[^\n]{0,20}(不存在|不可用|无效)/i;
 
 const HELP = `cross-check 派发脚本
 
 用法：
-  node dispatch.mjs --check [--live]
+  node dispatch.mjs --new-task
   node dispatch.mjs <目标> --self <claude|codex|agy> --task-file <任务单> [选项] [材料...]
+  node dispatch.mjs --check [--live]
 
-目标：codex、agy、claude，可用逗号连多个；others = 除 --self 外的两家。多家并行运行。
+--new-task         打印一个新任务单的路径（在 ${ROOT} 下）。主 agent 把任务单写到这里，派发结束后脚本自动删除它。
+
+目标：codex、agy（别名 gemini、antigravity）、claude，可用逗号连多个；others = 除 --self 外的两家。多家并行运行。
 
 选项：
   --self <名>        当前主 agent 是谁（必填，派发时排除自己）
@@ -39,37 +47,65 @@ const HELP = `cross-check 派发脚本
   --task-file <文件> 任务单（UTF-8 文本），必填
   --base <目录>      项目目录，默认当前目录
   --model <值>       模型；多目标时用 agent=模型，可重复，如 --model codex=gpt-6.2-sol
-  --effort <值>      推理档位 low|medium|high|xhigh|max；多目标时同样可写 agent=档位
+  --effort <值>      推理档位 low|medium|high|xhigh|max；多目标时同样可写 agent=档位。
+                     agy 的档位会换进模型名后缀（如 gemini-4-neon-high → gemini-4-neon-xhigh）
                      不写时用默认：codex gpt-6-astra/high，agy gemini-4-neon-high，claude claude-opus-5-5/high
                      （环境变量 CROSS_CHECK_<CODEX|AGY|CLAUDE>_MODEL / _EFFORT 可覆盖默认）
   --timeout <秒>     每家超时，默认 900
   --keep             保留隔离副本（排查用）
-  材料               相对 --base 的文件或目录，写进任务单作为重点；非 git 目录时只复制这些
+  材料               相对 --base 的文件或目录，必须在 --base 之内；写进任务单作为重点；非 git 目录时只复制这些
 
---check            检查三家是否安装、是否登录；加 --live 再让每家回一句话，确认真能调通
+--check            检查三家是否安装、是否登录；加 --live 再让每家用默认模型回一句话，确认真能调通
 
-输出：结果写到 ${RESULTS}，exec 模式另存 .patch，保留 3 天。
-清理：副本、临时对象库、claude 项目目录、agy 会话在每次运行结束时删除；异常中断的残留超过 1 小时、结果超过 3 天，下次运行时自动清掉。
+输出：结果写到 ${RESULTS}，exec 模式另存 .patch（路径相对仓库根目录，或非 git 时相对 --base），保留 3 天。
+清理：副本、临时对象库、配置、claude 项目目录、agy 会话在每次运行结束（包括出错、Ctrl+C）时删除；
+      异常中断的残留在下次运行时清掉（对应进程已不在且超过 1 小时）；结果和任务单超过 3 天删除。
 退出码：0 全部成功；1 有失败；2 用法错误或被拒绝；3 只读模式下发现副本被改动。
 环境变量 CROSS_CHECK_DEPTH 已设置时拒绝派发（防止连锁派发）。`;
 
 // ---------- 小工具 ----------
-const die = (msg, code = 2) => { console.error(`cross-check: ${msg}`); process.exit(code); };
 const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 const rand = () => crypto.randomBytes(3).toString('hex');
-const sh = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024, ...opts });
-const git = (cwd, args, opts = {}) => sh('git', ['-C', cwd, ...args], opts);
 
-// Windows 上 npm 装的 codex 是 .cmd 外壳，Node 不经 shell 起不来：读出它指向的 js，用 node 直接跑
+// 去掉调用环境里的 GIT_*（如钩子里带进来的 GIT_INDEX_FILE / GIT_DIR），避免脚本和协作方的 git 命令落到真实仓库
+function cleanEnv(extra = {}) {
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (/^GIT_/i.test(k)) delete env[k];
+  return Object.assign(env, extra);
+}
+
+function sh(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, maxBuffer: 1024 * 1024 * 1024, ...opts });
+  const empty = opts.encoding === 'buffer' ? Buffer.alloc(0) : '';
+  if (r.stdout == null) r.stdout = empty;
+  if (r.stderr == null) r.stderr = empty;
+  if (r.status == null) r.status = -1;
+  return r;
+}
+// 固定输出格式，不受用户全局 git 配置（外部 diff、noprefix、颜色、路径转义）影响
+// core.hooksPath 指向不存在的目录：建 worktree、暂存时不触发被审仓库自己的 git 钩子（post-checkout 等）
+const GIT_FIXED = ['-c', 'color.ui=never', '-c', 'diff.noprefix=false', '-c', 'diff.mnemonicPrefix=false', '-c', 'core.quotepath=false',
+  '-c', `core.hooksPath=${path.join(ROOT, 'no-hooks')}`];
+// GIT_LFS_SKIP_SMUDGE：检出时不去下载 LFS 大文件
+const git = (cwd, args, { env = {}, ...opts } = {}) => sh('git', [...GIT_FIXED, '-C', cwd, ...args], { env: cleanEnv({ GIT_LFS_SKIP_SMUDGE: '1', ...env }), ...opts });
+const DIFF_FLAGS = ['--no-ext-diff', '--no-color', '--no-renames'];
+
+class UsageError extends Error {}
+function must(r, what) {
+  if (r.status !== 0) throw new Error(`${what}失败：${String(r.stderr).trim().slice(0, 600) || `退出码 ${r.status}`}`);
+  return r;
+}
+
+// Windows 上 npm/pnpm 装的命令是 .cmd 外壳，Node 不经 shell 起不来：读出它指向的 js，用 node 直接跑
 function resolveBin(name) {
-  const dirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  const dirs = (process.env.PATH || '').split(path.delimiter).map((d) => d.trim().replace(/^"(.*)"$/, '$1')).filter(Boolean);
   if (IS_WIN) {
     for (const d of dirs) {
       const exe = path.join(d, `${name}.exe`);
       if (fs.existsSync(exe)) return { cmd: exe, pre: [] };
       const shim = path.join(d, `${name}.cmd`);
       if (fs.existsSync(shim)) {
-        const m = fs.readFileSync(shim, 'utf8').match(/%dp0%\\?([^"%]+?\.js)/i);
+        const m = fs.readFileSync(shim, 'utf8').match(/%~?dp0%?\\?([^"%\r\n]+?\.[cm]?js)\b/i);
         if (m) {
           const js = path.join(d, m[1]);
           if (fs.existsSync(js)) return { cmd: process.execPath, pre: [js] };
@@ -80,64 +116,83 @@ function resolveBin(name) {
   }
   for (const d of dirs) {
     const p = path.join(d, name);
-    try { fs.accessSync(p, fs.constants.X_OK); return { cmd: p, pre: [] }; } catch { /* 继续找 */ }
+    try { if (fs.statSync(p).isFile()) { fs.accessSync(p, fs.constants.X_OK); return { cmd: p, pre: [] }; } } catch { /* 继续找 */ }
   }
   return null;
 }
 
-// 给子进程用的环境：防连锁、去掉主 agent 的会话变量、临时目录指到专用目录
-// gitEnv：worktree 副本的临时对象库，协作方自己跑 git 时也不会往真实仓库写对象
-function childEnv(tmpDir, w) {
-  const env = { ...process.env, ...((w && w.gitEnv) || {}), CROSS_CHECK_DEPTH: '1', TMP: tmpDir, TEMP: tmpDir, TMPDIR: tmpDir, NO_COLOR: '1' };
-  for (const k of Object.keys(env)) {
-    if (k === 'CLAUDECODE' || k.startsWith('CLAUDE_CODE_') || k === 'CLAUDE_AGENT_SDK_VERSION') delete env[k];
-  }
-  return env;
-}
+// ---------- 运行状态与统一清理 ----------
+// 所有子进程、副本、临时文件都登记在这里；正常结束、出错、process.exit、Ctrl+C、关终端都会走 cleanupAll
+const STATE = { children: new Set(), workspaces: [], paths: [], agyConvs: [], keep: false, done: false };
 
 function killTree(child) {
-  if (!child.pid) return;
+  if (!child.pid || child.exitCode != null) return;
   if (IS_WIN) sh('taskkill', ['/PID', String(child.pid), '/T', '/F']);
   else { try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch { /* 已退出 */ } } }
+}
+
+function cleanupAll() {
+  if (STATE.done) return;
+  STATE.done = true;
+  for (const c of STATE.children) killTree(c); // 先停协作方，再删它们正在用的目录
+  for (const w of STATE.workspaces) { if (!STATE.keep) { try { removeWorkspace(w); } catch { /* 下次兜底 */ } } }
+  for (const p of STATE.paths) rmrf(p);
+  try { deleteAgyConversations(STATE.agyConvs.splice(0)); } catch { /* 下次兜底 */ }
+}
+process.on('exit', cleanupAll);
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
+  try { process.on(sig, () => { cleanupAll(); process.exit(code); }); } catch { /* 平台不支持该信号 */ }
 }
 
 function runAsync(bin, args, { cwd, env, timeoutSec }) {
   return new Promise((resolve) => {
     const t0 = Date.now();
     const child = spawn(bin.cmd, [...bin.pre, ...args], { cwd, env, windowsHide: true, detached: !IS_WIN, stdio: ['ignore', 'pipe', 'pipe'] });
+    STATE.children.add(child);
     let stdout = '', stderr = '', timedOut = false;
     child.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
     child.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
     const timer = setTimeout(() => { timedOut = true; killTree(child); }, timeoutSec * 1000);
-    child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: `${stderr}\n${e.message}`, timedOut, secs: (Date.now() - t0) / 1000 }); });
-    child.on('close', (code) => { clearTimeout(timer); resolve({ code, stdout, stderr, timedOut, secs: (Date.now() - t0) / 1000 }); });
+    const done = (code, extra = '') => { clearTimeout(timer); STATE.children.delete(child); resolve({ code, stdout, stderr: stderr + extra, timedOut, secs: (Date.now() - t0) / 1000 }); };
+    child.on('error', (e) => done(-1, `\n${e.message}`));
+    child.on('close', (code) => done(code));
   });
 }
 
 // ---------- 清理 ----------
-// 保留策略：副本、临时目录、配置、对象库、各家留下的会话痕迹在每次运行结束时立即删除；
-// 异常中断留下的残留超过 STALE_HOURS 小时、结果文件超过 KEEP_DAYS 天，在下次运行时清掉。
 const KEEP_DAYS = 3;
-const STALE_HOURS = 1; // 大于单次最长运行时间（默认超时 15 分钟），不会误删正在跑的另一次调用
+const STALE_HOURS = 1;
 const DAY = 86400e3, HOUR = 3600e3;
 const ageMs = (p) => { try { return Date.now() - fs.statSync(p).mtimeMs; } catch { return 0; } };
 const rmrf = (p) => { try { fs.rmSync(p, { recursive: true, force: true }); } catch { /* 忽略 */ } };
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+// 名字里带 -p<PID>- 且该进程还活着的，是另一次正在运行的调用，不能删
+function isStale(name, p, hours = STALE_HOURS) {
+  const m = name.match(/-p(\d+)-/);
+  if (m && pidAlive(Number(m[1]))) return false;
+  return ageMs(p) > hours * HOUR;
+}
 
-// claude -p 会在 <配置目录>/projects/ 下按工作目录建一个项目目录（即使不保存会话），用完删掉
+fs.mkdirSync(RESULTS, { recursive: true });
+let REAL_ROOT = ROOT;
+try { REAL_ROOT = fs.realpathSync.native(ROOT); } catch { /* 用原路径 */ }
+
+// claude -p 会在 <配置目录>/projects/ 下按工作目录建项目目录（即使不保存会话）。
+// 目录名按真实路径算（macOS 的 /var → /private/var），两种写法都处理
 const CLAUDE_PROJECTS = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
 const claudeSlug = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-');
-const CLAUDE_WS_PREFIX = `${claudeSlug(ROOT)}-ws-`;
+const CLAUDE_WS_PREFIXES = [...new Set([ROOT, REAL_ROOT].map((r) => `${claudeSlug(r)}-ws-`))];
+const claudeDirsFor = (ws) => [...new Set([ws, path.join(REAL_ROOT, path.relative(ROOT, ws))].map((p) => path.join(CLAUDE_PROJECTS, claudeSlug(p))))];
 
-// agy 每次运行都会保存一份会话（约 0.5 MB），用完按 ID 删掉；没拿到 ID 的按标题兜底清理
+// agy 每次运行都会保存一份会话（约 0.5 MB），用完按 ID 删掉；没拿到 ID 的按标题标记兜底清理
 const AGY_HOME = path.join(os.homedir(), '.gemini', 'antigravity-cli');
 function deleteAgyConversations(ids) {
+  ids = ids.filter((id) => /^[0-9a-f-]{36}$/.test(id));
   if (!ids.length) return;
   const bin = resolveBin('agy');
-  if (!bin) return;
-  sh(bin.cmd, [...bin.pre, 'conversations', 'clean', '-y', ...ids], { timeout: 60000 });
+  if (bin) sh(bin.cmd, [...bin.pre, 'conversations', 'clean', '-y', ...ids], { timeout: 60000 });
   // clean 只删会话库，留下 brain/<id>（对话记录，几十 KB）和 presence/<id>.lock；这些 ID 都是本脚本建的，一并删掉
   for (const id of ids) {
-    if (!/^[0-9a-f-]{36}$/.test(id)) continue;
     rmrf(path.join(AGY_HOME, 'brain', id));
     rmrf(path.join(AGY_HOME, 'presence', `${id}.lock`));
   }
@@ -145,34 +200,35 @@ function deleteAgyConversations(ids) {
 function sweepAgy() {
   const bin = resolveBin('agy');
   if (!bin) return;
-  const list = sh(bin.cmd, [...bin.pre, 'conversations', 'list'], { timeout: 60000 }).stdout || '';
+  const list = sh(bin.cmd, [...bin.pre, 'conversations', 'list'], { timeout: 60000 }).stdout;
   const ids = [];
   for (const line of list.split('\n')) {
-    // ID  SIZE  MODIFIED(yyyy-mm-dd HH:MM)  STATUS  TITLE
+    // ID  SIZE  MODIFIED(本地时间 yyyy-mm-dd HH:MM)  STATUS  TITLE
     const m = line.match(/^([0-9a-f-]{36})\s+\S+\s+\S+\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s+(\S+)\s+(.*)$/);
-    if (!m || m[3] !== 'idle' || !m[4].startsWith(PROMPT.slice(0, 30))) continue;
+    if (!m || m[3] !== 'idle' || !m[4].trim().startsWith(PROMPT_TAG)) continue;
     if (Date.now() - new Date(m[2].replace(' ', 'T')).getTime() > STALE_HOURS * HOUR) ids.push(m[1]);
   }
   deleteAgyConversations(ids);
 }
 
-// 删一个 git worktree 副本：先删目录，再在它所属的仓库里 prune 掉登记信息
+// 删一个残留的 git worktree 副本：先删目录，再在它所属的仓库里 prune 掉登记信息
 function removeWorktreeDir(ws) {
   let common = null;
   try {
     const m = fs.readFileSync(path.join(ws, '.git'), 'utf8').match(/^gitdir:\s*(.+)$/m);
-    if (m) common = path.resolve(m[1].trim(), '..', '..'); // <仓库>/.git/worktrees/<名> → <仓库>/.git
+    if (m) common = path.resolve(ws, m[1].trim(), '..', '..'); // <仓库>/.git/worktrees/<名> → <仓库>/.git；相对路径按副本解析
   } catch { /* 不是 worktree */ }
   rmrf(ws);
-  if (common && fs.existsSync(common)) sh('git', [`--git-dir=${common}`, 'worktree', 'prune']);
+  if (common && fs.existsSync(common)) sh('git', [`--git-dir=${common}`, 'worktree', 'prune'], { env: cleanEnv() });
 }
 
-function sweepOld({ agy = false } = {}) {
-  fs.mkdirSync(RESULTS, { recursive: true });
+function sweepOld() {
   for (const e of fs.readdirSync(ROOT)) {
     const p = path.join(ROOT, e);
-    if (!/^(ws|tmp|cfg|obj)-/.test(e) || ageMs(p) < STALE_HOURS * HOUR) continue;
-    if (e.startsWith('ws-')) removeWorktreeDir(p); else rmrf(p);
+    if (/^(ws|tmp|cfg|obj)-/.test(e)) {
+      if (!isStale(e, p)) continue;
+      if (e.startsWith('ws-')) removeWorktreeDir(p); else rmrf(p);
+    } else if (/^task-/.test(e) && ageMs(p) > KEEP_DAYS * DAY) rmrf(p);
   }
   for (const e of fs.readdirSync(RESULTS)) {
     const p = path.join(RESULTS, e);
@@ -180,11 +236,10 @@ function sweepOld({ agy = false } = {}) {
   }
   try {
     for (const e of fs.readdirSync(CLAUDE_PROJECTS)) {
-      const p = path.join(CLAUDE_PROJECTS, e);
-      if (e.startsWith(CLAUDE_WS_PREFIX) && ageMs(p) > STALE_HOURS * HOUR) rmrf(p);
+      if (CLAUDE_WS_PREFIXES.some((pre) => e.startsWith(pre)) && isStale(e, path.join(CLAUDE_PROJECTS, e))) rmrf(path.join(CLAUDE_PROJECTS, e));
     }
   } catch { /* 没有 claude 配置目录 */ }
-  if (agy) sweepAgy();
+  sweepAgy();
 }
 
 // ---------- 隔离副本 ----------
@@ -192,11 +247,12 @@ const SKIP_DIRS = new Set(['node_modules', '.git', '.venv', 'venv', '__pycache__
 const SECRET_RE = /(^\.env(\..*)?$)|(\.(pem|key|p12|pfx|keystore|jks)$)|(^id_(rsa|ed25519|ecdsa|dsa)$)|(^credentials(\.json)?$)|(^\.npmrc$)|(^\.pypirc$)|(^\.netrc$)|(secrets?\.(json|ya?ml|toml)$)/i;
 const isSecret = (f) => SECRET_RE.test(path.basename(f)) && !/\.(example|sample|template)$/i.test(f);
 
-function copyFiltered(src, dst, skipped) {
+// isRoot：主 agent 明确点名的材料本身不受 SKIP_DIRS 限制（例如点名了 build 目录）
+function copyFiltered(src, dst, skipped, isRoot = false) {
   const st = fs.lstatSync(src);
   if (st.isSymbolicLink()) { skipped.push(`${src}（符号链接）`); return; }
   if (st.isDirectory()) {
-    if (SKIP_DIRS.has(path.basename(src))) { skipped.push(`${src}（目录已排除）`); return; }
+    if (!isRoot && SKIP_DIRS.has(path.basename(src))) { skipped.push(`${src}（目录已排除）`); return; }
     fs.mkdirSync(dst, { recursive: true });
     for (const e of fs.readdirSync(src)) copyFiltered(path.join(src, e), path.join(dst, e), skipped);
     return;
@@ -206,76 +262,109 @@ function copyFiltered(src, dst, skipped) {
   fs.copyFileSync(src, dst);
 }
 
-// 建工作区：git 项目用 worktree（HEAD + 当前未提交改动 + 未跟踪文件），否则只复制材料。返回描述对象。
-// worktree 和真实仓库共用对象库：副本里 git add 产生的对象会留在真实仓库的 .git 里。
-// 所以给副本里的所有 git 操作（包括协作方自己跑的）指定一个临时对象库，读的时候再借用真实仓库的对象库。
-function isolatedObjects(repo, id) {
-  const r = git(repo, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
-  const common = r.status === 0 ? r.stdout.trim() : path.join(repo, '.git');
-  const objDir = path.join(ROOT, `obj-${id}`);
-  fs.mkdirSync(path.join(objDir, 'pack'), { recursive: true });
-  fs.mkdirSync(path.join(objDir, 'info'), { recursive: true });
-  return { objDir, gitEnv: { GIT_OBJECT_DIRECTORY: objDir, GIT_ALTERNATE_OBJECT_DIRECTORIES: path.join(common, 'objects') } };
+// 材料必须在 --base 之内（防止 ../ 或其他盘符把文件复制到副本外）；返回相对 --base 的路径
+function checkMaterials(base, materials) {
+  const absBase = path.resolve(base);
+  return materials.map((m) => {
+    const src = path.resolve(absBase, m);
+    const rel = path.relative(absBase, src);
+    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) throw new UsageError(`材料 ${m} 不在 --base（${absBase}）之内`);
+    return { src, rel: rel || '.' };
+  });
 }
 
-function makeWorkspace(base, materials, tag) {
-  const id = `${stamp()}-${tag}-${rand()}`;
+// 建工作区。git 项目：worktree 检出 HEAD，再按字节把未提交改动（含删除、冲突中的文件、非 UTF-8 文件）和未跟踪文件复制进去；
+// 否则只复制材料。worktree 和真实仓库共用对象库，所以副本里的 git 操作一律改写到临时对象库（obj-*/objects），读时借用真实仓库。
+function makeWorkspace(base, mats, agent) {
+  const id = `${stamp()}-${agent}-${PID_TAG}-${rand()}`;
   const ws = path.join(ROOT, `ws-${id}`);
+  const scratch = path.join(ROOT, `obj-${id}`);
+  fs.mkdirSync(scratch, { recursive: true });
   const skipped = [];
-  const top = git(base, ['rev-parse', '--show-toplevel']);
-  if (top.status === 0) {
-    const repo = path.resolve(top.stdout.trim());
-    const hasHead = git(repo, ['rev-parse', '--verify', 'HEAD']).status === 0;
-    if (hasHead) {
-      const add = git(repo, ['worktree', 'add', '--detach', ws, 'HEAD']);
-      if (add.status !== 0) die(`建 worktree 失败：${add.stderr.trim()}`, 1);
-      const { objDir, gitEnv } = isolatedObjects(repo, id);
-      const diff = git(repo, ['diff', 'HEAD', '--binary']);
-      if (diff.stdout.trim()) {
-        const ap = git(ws, ['apply', '--binary', '--whitespace=nowarn', '-'], { input: diff.stdout, env: { ...process.env, ...gitEnv } });
-        if (ap.status !== 0) skipped.push(`未提交改动应用失败：${ap.stderr.trim()}`);
-      }
-      const untracked = git(repo, ['ls-files', '--others', '--exclude-standard', '-z']).stdout.split('\0').filter(Boolean);
-      for (const f of untracked) {
-        try { copyFiltered(path.join(repo, f), path.join(ws, f), skipped); } catch (e) { skipped.push(`${f}（${e.message}）`); }
-      }
-      const rel = path.relative(repo, path.resolve(base)) || '.';
-      return { ws, kind: 'worktree', repo, sub: rel, skipped, objDir, gitEnv };
+  const absBase = path.resolve(base);
+  const top = git(absBase, ['rev-parse', '--show-toplevel']);
+  const repo = top.status === 0 ? path.resolve(top.stdout.trim()) : null;
+  const hasHead = repo && git(repo, ['rev-parse', '--verify', 'HEAD']).status === 0;
+
+  if (hasHead) {
+    const w = { ws, scratch, kind: 'worktree', repo, sub: path.relative(repo, absBase) || '.', skipped, gitEnv: {} };
+    STATE.workspaces.push(w); // 先登记，后面任何一步失败都能清掉
+    const common = git(repo, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const objects = path.join(scratch, 'objects');
+    for (const d of ['pack', 'info']) fs.mkdirSync(path.join(objects, d), { recursive: true });
+    w.gitEnv = { GIT_OBJECT_DIRECTORY: objects, GIT_ALTERNATE_OBJECT_DIRECTORIES: path.join(common.status === 0 ? common.stdout.trim() : path.join(repo, '.git'), 'objects') };
+    must(git(repo, ['worktree', 'add', '--detach', ws, 'HEAD']), '建 git worktree ');
+
+    // 已跟踪文件的未提交改动：按字节复制工作区里的文件，删除的就删除（不走 diff/apply，避开编码、外部 diff、冲突的问题）
+    const ns = must(git(repo, ['diff', 'HEAD', '--name-status', '-z', ...DIFF_FLAGS]), '列出未提交改动');
+    const tok = ns.stdout.split('\0').filter(Boolean);
+    for (let i = 0; i + 1 < tok.length; i += 2) {
+      const [status, f] = [tok[i], tok[i + 1]];
+      const src = path.join(repo, f), dst = path.join(ws, f);
+      if (status.startsWith('D')) { rmrf(dst); continue; }
+      let st;
+      try { st = fs.lstatSync(src); } catch { rmrf(dst); continue; }
+      if (st.isDirectory()) { skipped.push(`${f}（子模块，内容未带入）`); continue; }
+      if (st.isSymbolicLink()) { skipped.push(`${f}（符号链接）`); continue; }
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
     }
+    // 未跟踪文件（不含被 gitignore 的）
+    const untracked = must(git(repo, ['ls-files', '--others', '--exclude-standard', '-z']), '列出未跟踪文件').stdout.split('\0').filter(Boolean);
+    for (const f of untracked) {
+      try { copyFiltered(path.join(repo, f), path.join(ws, f), skipped); } catch (e) { skipped.push(`${f}（${e.message}）`); }
+    }
+    // 已提交进仓库的疑似凭据也从副本里删掉
+    const tracked = must(git(ws, ['ls-files', '-z'], { env: w.gitEnv }), '列出副本文件').stdout.split('\0').filter(Boolean);
+    for (const f of tracked) if (isSecret(f)) { rmrf(path.join(ws, f)); skipped.push(`${f}（已提交进仓库的疑似凭据，已从副本移除）`); }
+    // 子模块不带入
+    if (fs.existsSync(path.join(repo, '.gitmodules'))) skipped.push('子模块（.gitmodules）的内容没有带入副本');
+    w.materials = mats.map((m) => path.join(w.sub, m.rel).replace(/\\/g, '/').replace(/^\.\//, ''));
+    return w;
   }
-  // 非 git（或空仓库）：只复制材料
-  if (!materials.length) die('不是带提交的 git 项目时必须列出材料（文件或目录）', 2);
+
+  // 非 git（或还没有提交的仓库）：只复制材料，副本里自建 git 仓库算改动
+  if (!mats.length) throw new UsageError('不是带提交的 git 项目时必须列出材料（文件或目录）');
+  const w = { ws, scratch, kind: 'copy', repo: null, sub: '.', skipped, gitEnv: {} };
+  STATE.workspaces.push(w);
   fs.mkdirSync(ws, { recursive: true });
-  for (const m of materials) {
-    const src = path.resolve(base, m);
-    if (!fs.existsSync(src)) { skipped.push(`${m}（不存在）`); continue; }
-    copyFiltered(src, path.join(ws, path.relative(path.resolve(base), src)), skipped);
+  for (const m of mats) {
+    if (!fs.existsSync(m.src)) { skipped.push(`${m.rel}（不存在）`); continue; }
+    copyFiltered(m.src, m.rel === '.' ? ws : path.join(ws, m.rel), skipped, true);
   }
-  sh('git', ['init', '-q', ws]); // 对象库就在副本自己的 .git 里，随副本一起删
-  return { ws, kind: 'copy', repo: null, sub: '.', skipped, objDir: null, gitEnv: {} };
+  must(git(ws, ['init', '-q']), '在副本里初始化 git ');
+  w.materials = mats.map((m) => m.rel.replace(/\\/g, '/'));
+  return w;
 }
 
-// 把当前状态记为基线（暂存区），之后用“工作区 vs 暂存区”的 diff 得到对方的改动
-const wsGit = (w, args) => git(w.ws, args, { env: { ...process.env, ...w.gitEnv } });
+// 基线：把副本当前状态写成一棵不可变的树（writes 到临时对象库）。
+// 结束时用独立的临时暂存区读入工作区，与基线树比较——协作方自己 git add/commit/reset 都不影响结果，删除也能看到。
+const wsGit = (w, args, env = {}, opts = {}) => git(w.ws, args, { env: { ...w.gitEnv, ...env }, ...opts });
 function stageBaseline(w) {
-  wsGit(w, ['add', '-A', '-f', '--', '.']);
+  // 用副本自己的暂存区（检出时已带文件状态缓存，大仓库里没改的文件不必重新读取和写对象）
+  must(wsGit(w, ['add', '-A', '-f', '--', '.']), '记录基线');
+  w.baseTree = must(wsGit(w, ['write-tree']), '写基线树').stdout.trim();
+  // 复制一份留给最后比较用：协作方之后对副本暂存区做什么都影响不到这份
+  const idx = path.resolve(w.ws, must(wsGit(w, ['rev-parse', '--git-path', 'index']), '定位暂存区').stdout.trim());
+  fs.copyFileSync(idx, path.join(w.scratch, 'final.index'));
 }
-function changesSinceBaseline(w) {
-  wsGit(w, ['add', '-A', '-N', '--', '.']);
-  const stat = wsGit(w, ['diff', '--stat']).stdout.trim();
-  const patch = wsGit(w, ['diff', '--binary']).stdout;
+function changesSinceBaseline(w, readOnly) {
+  const env = { GIT_INDEX_FILE: path.join(w.scratch, 'final.index') };
+  // 只读模式连被忽略的文件也算（任何改动都要报）；可写模式遵守 .gitignore（构建产物不进补丁）
+  must(wsGit(w, ['add', '-A', ...(readOnly ? ['-f'] : []), '--', '.'], env), '收集改动');
+  const stat = must(wsGit(w, ['diff', '--cached', '--stat', ...DIFF_FLAGS, w.baseTree], env), '统计改动').stdout.trim();
+  const patch = must(wsGit(w, ['diff', '--cached', '--binary', ...DIFF_FLAGS, '--src-prefix=a/', '--dst-prefix=b/', w.baseTree], env, { encoding: 'buffer' }), '生成补丁').stdout;
   return { stat, patch };
 }
 
-// 删副本及它在别处留下的东西：worktree 登记、临时对象库、claude 的项目目录
 function removeWorkspace(w) {
   if (w.kind === 'worktree') {
     git(w.repo, ['worktree', 'remove', '--force', w.ws]);
     git(w.repo, ['worktree', 'prune']);
   }
   rmrf(w.ws);
-  if (w.objDir) rmrf(w.objDir);
-  rmrf(path.join(CLAUDE_PROJECTS, claudeSlug(w.ws)));
+  rmrf(w.scratch);
+  for (const d of claudeDirsFor(w.ws)) rmrf(d);
 }
 
 // ---------- 任务单 ----------
@@ -301,32 +390,33 @@ const MODE_SPEC = {
 完成后在最终回复里写：改了哪些文件、每处为什么这样改、你没把握或没做完的地方、建议主 agent 怎么验证。`,
 };
 
-function buildTask(mode, userTask, { materials, sub, readOnly }) {
+function buildTask(mode, userTask, w, readOnly) {
   const lines = [
     `# cross-check 任务（模式：${mode}）`,
     '',
     '你被另一个 AI agent（主 agent）调用，做交叉验证。主 agent 会逐条核实你的意见，所以请给出能核实的依据，不要空泛表态。',
     readOnly
-      ? '**这是只读任务**：只读取文件、给出意见，不要尝试创建、修改、删除任何文件，也不要运行命令。'
+      ? '**这是只读任务**：只读取文件、给出意见，不要尝试创建、修改、删除任何文件，也不要运行会改动文件的命令。'
       : '**你可以修改当前目录下的文件**，但不要运行会访问网络或影响本目录以外的命令。',
-    '当前目录是项目的一份隔离副本；主 agent 看不到你的过程，只看到你的最终回复。',
+    '当前目录是项目的一份隔离副本，文件路径都相对当前目录；主 agent 看不到你的过程，只看到你的最终回复。',
     '',
     MODE_SPEC[mode],
     '',
   ];
-  if (sub && sub !== '.') lines.push(`主 agent 的工作目录对应副本里的 \`${sub.replace(/\\/g, '/')}\`。`, '');
-  if (materials.length) lines.push('## 重点材料（相对路径）', ...materials.map((m) => `- \`${m.replace(/\\/g, '/')}\``), '');
+  if (w.sub && w.sub !== '.') lines.push(`主 agent 是在项目的 \`${w.sub.replace(/\\/g, '/')}\` 子目录里发起的。`, '');
+  if (w.materials.length) lines.push('## 重点材料（相对当前目录）', ...w.materials.map((m) => `- \`${m}\``), '');
   lines.push('## 任务', '', userTask.trim(), '', '---', '最终回复只写结论内容本身，开头不要寒暄或叙述过程。');
   return lines.join('\n');
 }
 
 // ---------- 三家的调用 ----------
 const CODEX_MODEL_RE = /^model:\s*(\S+)/m;
+const cfgPath = (agent, ext) => { const p = path.join(ROOT, `cfg-${agent}-${PID_TAG}-${rand()}.${ext}`); STATE.paths.push(p); return p; };
 
 async function callCodex(w, { readOnly, model, effort, timeoutSec, env }) {
   const bin = resolveBin('codex');
   if (!bin) return { error: '找不到 codex 命令（npm i -g @openai/codex，然后 codex login）' };
-  const out = path.join(ROOT, `cfg-codex-${rand()}.txt`);
+  const out = cfgPath('codex', 'txt');
   const args = ['exec', '-s', readOnly ? 'read-only' : 'workspace-write', '--ephemeral', '--skip-git-repo-check', '--color', 'never', '-C', w.ws, '-o', out];
   if (model) args.push('-m', model);
   if (effort) args.push('-c', `model_reasoning_effort="${effort}"`);
@@ -334,14 +424,22 @@ async function callCodex(w, { readOnly, model, effort, timeoutSec, env }) {
   const r = await runAsync(bin, args, { cwd: w.ws, env, timeoutSec });
   let text = '';
   try { text = fs.readFileSync(out, 'utf8'); } catch { /* 没写出来 */ }
-  fs.rmSync(out, { force: true });
+  rmrf(out);
   const actual = (`${r.stderr}\n${r.stdout}`.match(CODEX_MODEL_RE) || [])[1] || '';
-  return { r, text: text.trim(), actual };
+  return { r, text: text.trim(), actual, requested: model };
+}
+
+// agy 的档位写在模型名后缀里，同时传 --effort 会报“conflicts with --effort”：把档位换进模型名
+function agyModel(model, effort) {
+  const lv = effort === 'max' ? 'xhigh' : effort;
+  const SUFFIX = /-(low|medium|high|xhigh)$/;
+  if (model && SUFFIX.test(model)) return { model: lv ? model.replace(SUFFIX, `-${lv}`) : model, effort: '' };
+  return { model, effort: lv };
 }
 
 // agy：权限规则拦写、命令、联网、MCP；规则管不到的间接工具（子代理、浏览器、搜索等）用工作区钩子拦
 const AGY_INDIRECT = [
-  'invoke_subagent', 'define_subagent', 'manage_subagents', 'schedule', 'send_message', 'manage_inbox', 'manage_task',
+  'invoke_subagent', 'define_subagent', 'manage_subagents', 'swarm.*', 'schedule', 'send_message', 'manage_inbox', 'manage_task',
   'generate_image', 'delete_knowledge', 'run_workflow', 'call_mcp_tool', 'read_resource', 'list_resources',
   'search_web', 'read_url_content', 'search_marketplace', 'list_plugin_accounts', 'ask_custom_permission',
   'open_browser_url', 'read_browser_page', 'list_browser_pages', 'click_browser_pixel', 'execute_browser_javascript',
@@ -349,44 +447,44 @@ const AGY_INDIRECT = [
 ];
 const AGY_WRITE = ['edit_file', 'write_file', 'write_to_file', 'replace_file_content', 'multi_replace_file_content', 'sed_file', 'notebook_edit'];
 
+// 整份覆盖副本里的 .agents/hooks.json：不执行被审仓库自带的钩子
 function writeAgyHooks(ws, readOnly) {
   const matcher = (readOnly ? [...AGY_WRITE, ...AGY_INDIRECT] : AGY_INDIRECT).join('|');
   const deny = 'node -e "process.stdout.write(JSON.stringify({decision:\\"deny\\",reason:\\"cross-check: 该工具在本次任务中被禁用\\"}))"';
   const file = path.join(ws, '.agents', 'hooks.json');
-  let cfg = {};
-  try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* 没有或无效就新建 */ }
-  cfg['cross-check-guard'] = { PreToolUse: [{ matcher, hooks: [{ type: 'command', command: deny, timeout: 10 }] }] };
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(cfg, null, 2), 'utf8');
+  fs.writeFileSync(file, JSON.stringify({ 'cross-check-guard': { PreToolUse: [{ matcher, hooks: [{ type: 'command', command: deny, timeout: 10 }] }] } }, null, 2), 'utf8');
 }
 
 async function callAgy(w, { readOnly, model, effort, timeoutSec, env }) {
   const bin = resolveBin('agy');
   if (!bin) return { error: '找不到 agy 命令（安装 Antigravity CLI 后运行 agy 登录）' };
-  const settings = path.join(ROOT, `cfg-agy-${rand()}.json`);
+  const sel = agyModel(model, effort);
+  const settings = cfgPath('agy', 'json');
   const deny = ['command(*)', 'execute_url(*)', 'mcp(*)'];
   if (readOnly) deny.unshift('write_file(*)');
   fs.writeFileSync(settings, JSON.stringify({ agentMode: '', toolPermission: 'request-review', allowNonWorkspaceAccess: false, permissions: { deny } }), 'utf8');
   const args = ['--settings', settings, '--print-timeout', `${timeoutSec}s`, '--output-format', 'json'];
   if (!readOnly) args.push('--mode', 'accept-edits');
-  if (model) args.push('--model', model);
-  if (effort) args.push('--effort', effort);
+  if (sel.model) args.push('--model', sel.model);
+  if (sel.effort) args.push('--effort', sel.effort);
   args.push('-p', PROMPT); // -p 会把紧跟的下一个参数当提示词，必须放最后
   const r = await runAsync(bin, args, { cwd: w.ws, env, timeoutSec: timeoutSec + 60 });
-  fs.rmSync(settings, { force: true });
+  rmrf(settings);
   let res = null;
   try { res = JSON.parse(r.stdout.trim()); } catch { /* 下面按失败处理 */ }
   const convId = (res && res.conversation_id) || '';
+  const requested = `${sel.model || ''}${sel.effort ? ` / ${sel.effort}` : ''}`;
   if (res && res.status === 'SUCCESS' && String(res.response || '').trim()) {
-    return { r, text: String(res.response).trim(), actual: res.model || '', convId };
+    return { r, text: String(res.response).trim(), actual: res.model || '', convId, requested };
   }
-  return { r, error: res ? `状态 ${res.status}：${res.error || '没有回复'}` : null, convId };
+  return { r, error: res ? `状态 ${res.status}：${res.error || '没有回复'}` : null, convId, requested };
 }
 
 async function callClaude(w, { readOnly, model, effort, timeoutSec, env }) {
   const bin = resolveBin('claude');
   if (!bin) return { error: '找不到 claude 命令（安装 Claude Code 后运行 claude 登录）' };
-  const settings = path.join(ROOT, `cfg-claude-${rand()}.json`);
+  const settings = cfgPath('claude', 'json');
   const deny = ['Bash', 'PowerShell', 'WebFetch', 'WebSearch', 'Agent', 'NotebookEdit'];
   if (readOnly) deny.push('Edit', 'Write');
   fs.writeFileSync(settings, JSON.stringify({ permissions: { deny, additionalDirectories: [] } }), 'utf8');
@@ -398,23 +496,35 @@ async function callClaude(w, { readOnly, model, effort, timeoutSec, env }) {
   if (effort) args.push('--effort', effort);
   args.push('--tools', tools); // 可变长参数，放最后
   const r = await runAsync(bin, args, { cwd: w.ws, env, timeoutSec });
-  fs.rmSync(settings, { force: true });
+  rmrf(settings);
   let res = null;
   try { res = JSON.parse(r.stdout.trim()); } catch { /* 下面按失败处理 */ }
   if (res && !res.is_error && String(res.result || '').trim()) {
-    return { r, text: String(res.result).trim(), actual: Object.keys(res.modelUsage || {}).join('、') };
+    return { r, text: String(res.result).trim(), actual: Object.keys(res.modelUsage || {}).join('、'), requested: model };
   }
-  return { r, error: res && res.is_error ? String(res.result || res.subtype || '执行出错') : null };
+  return { r, error: res && res.is_error ? String(res.result || res.subtype || '执行出错') : null, requested: model };
 }
 
 const CALL = { codex: callCodex, agy: callAgy, claude: callClaude };
 
+// 给子进程用的环境：防连锁、去掉主 agent 的会话变量和 GIT_*、临时目录指到专用目录、git 对象写到临时对象库
+function childEnv(tmpDir, w) {
+  const env = cleanEnv({ ...((w && w.gitEnv) || {}), CROSS_CHECK_DEPTH: '1', TMP: tmpDir, TEMP: tmpDir, TMPDIR: tmpDir, NO_COLOR: '1' });
+  for (const k of Object.keys(env)) {
+    if (k === 'CLAUDECODE' || k.startsWith('CLAUDE_CODE_') || k === 'CLAUDE_AGENT_SDK_VERSION') delete env[k];
+  }
+  return env;
+}
+function newTmp() { const p = path.join(ROOT, `tmp-${PID_TAG}-${rand()}`); fs.mkdirSync(p, { recursive: true }); STATE.paths.push(p); return p; }
+const tail = (r) => (r ? `退出码 ${r.code}${r.timedOut ? '（超时）' : ''}：${`${r.stderr}\n${r.stdout}`.trim().slice(-800)}` : '未运行');
+
 // ---------- --check ----------
 async function check(live) {
   const rows = [];
+  let bad = false;
   for (const a of AGENTS) {
     const bin = resolveBin(a);
-    if (!bin) { rows.push(`✗ ${a}：未安装（PATH 上找不到）`); continue; }
+    if (!bin) { rows.push(`✗ ${a}：未安装（PATH 上找不到）`); bad = true; continue; }
     const v = sh(bin.cmd, [...bin.pre, '--version'], { timeout: 30000 });
     let login = '';
     if (a === 'codex') { const s = sh(bin.cmd, [...bin.pre, 'login', 'status'], { timeout: 30000 }); login = s.status === 0 ? (s.stdout || s.stderr).trim() : '未登录：在终端运行 codex login'; }
@@ -423,45 +533,54 @@ async function check(live) {
     rows.push(`✓ ${a}：${(v.stdout || v.stderr).trim().split('\n')[0]}；${login}`);
   }
   console.log(rows.join('\n'));
-  if (!live) return;
-  console.log('\n--live：让每家用默认模型在只读副本里回一句话……');
-  sweepOld({ agy: true });
-  const results = await Promise.all(AGENTS.filter((a) => resolveBin(a)).map(async (a) => {
-    const w = { ws: path.join(ROOT, `ws-${stamp()}-check-${a}-${rand()}`), kind: 'copy', objDir: null, gitEnv: {} };
-    fs.mkdirSync(w.ws, { recursive: true });
-    fs.writeFileSync(path.join(w.ws, TASK_NAME), '只回复两个字：在线', 'utf8');
-    if (a === 'agy') writeAgyHooks(w.ws, true);
-    const tmp = path.join(ROOT, `tmp-${rand()}`); fs.mkdirSync(tmp, { recursive: true });
-    const out = await CALL[a](w, { readOnly: true, model: DEFAULTS[a].model, effort: DEFAULTS[a].effort, timeoutSec: 300, env: childEnv(tmp, w) });
-    removeWorkspace(w); rmrf(tmp);
-    if (out.convId) deleteAgyConversations([out.convId]);
-    return `${out.text ? '✓' : '✗'} ${a}：${out.text ? `${out.text.slice(0, 40)}（${out.r.secs.toFixed(0)} 秒${out.actual ? `，${out.actual}` : ''}）` : (out.error || tail(out.r))}`;
-  }));
-  console.log(results.join('\n'));
+  if (live) {
+    console.log('\n--live：让每家用默认模型在只读副本里回一句话……');
+    sweepOld();
+    const results = await Promise.all(AGENTS.filter((a) => resolveBin(a)).map(async (a) => {
+      const id = `${stamp()}-check-${a}-${PID_TAG}-${rand()}`;
+      const w = { ws: path.join(ROOT, `ws-${id}`), scratch: path.join(ROOT, `obj-${id}`), kind: 'copy', gitEnv: {} };
+      STATE.workspaces.push(w);
+      fs.mkdirSync(w.ws, { recursive: true });
+      fs.writeFileSync(path.join(w.ws, TASK_NAME), '只回复两个字：在线', 'utf8');
+      if (a === 'agy') writeAgyHooks(w.ws, true);
+      const out = await CALL[a](w, { readOnly: true, model: DEFAULTS[a].model, effort: DEFAULTS[a].effort, timeoutSec: 300, env: childEnv(newTmp(), w) });
+      if (out.convId) STATE.agyConvs.push(out.convId);
+      if (!out.text) bad = true;
+      return `${out.text ? '✓' : '✗'} ${a}：${out.text ? `${out.text.slice(0, 40)}（${out.r.secs.toFixed(0)} 秒${out.actual ? `，${out.actual}` : ''}）` : (out.error || tail(out.r))}`;
+    }));
+    cleanupAll();
+    console.log(results.join('\n'));
+  }
+  process.exitCode = bad ? 1 : 0;
 }
-
-const tail = (r) => (r ? `退出码 ${r.code}${r.timedOut ? '（超时）' : ''}：${`${r.stderr}\n${r.stdout}`.trim().slice(-800)}` : '未运行');
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
-  const o = { targets: null, self: null, mode: 'review', taskFile: null, base: process.cwd(), model: {}, effort: {}, timeout: 900, keep: false, materials: [], check: false, live: false };
-  const perAgent = (store, v) => { const m = v.match(/^(codex|agy|claude)=(.+)$/); if (m) store[m[1]] = m[2]; else store['*'] = v; };
+  const o = { targets: null, self: null, mode: 'review', taskFile: null, base: process.cwd(), model: {}, effort: {}, timeout: 900, keep: false, materials: [], check: false, live: false, newTask: false };
+  const perAgent = (store, v, flag) => {
+    const m = v.match(/^([A-Za-z]+)=(.+)$/);
+    if (!m) { store['*'] = v; return; }
+    const a = normAgent(m[1]);
+    if (!a) throw new UsageError(`${flag} ${v}：${m[1]} 不是已知的 agent（codex / agy / gemini / antigravity / claude）`);
+    store[a] = m[2];
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    const next = () => { if (i + 1 >= argv.length) die(`${a} 缺少值`); return argv[++i]; };
+    const next = () => { if (i + 1 >= argv.length) throw new UsageError(`${a} 缺少值`); return argv[++i]; };
     if (a === '-h' || a === '--help') { console.log(HELP); process.exit(0); }
     else if (a === '--check') o.check = true;
     else if (a === '--live') o.live = true;
-    else if (a === '--self') o.self = next();
-    else if (a === '--mode') o.mode = next();
+    else if (a === '--new-task') o.newTask = true;
+    else if (a === '--self') { const v = next(); o.self = normAgent(v); if (!o.self) throw new UsageError(`--self ${v}：必须是 claude、codex 或 agy 之一`); }
+    else if (a === '--mode') o.mode = next().toLowerCase();
     else if (a === '--write') o.mode = 'exec';
     else if (a === '--task-file') o.taskFile = next();
     else if (a === '--base') o.base = next();
-    else if (a === '--model') perAgent(o.model, next());
-    else if (a === '--effort') perAgent(o.effort, next());
+    else if (a === '--model') perAgent(o.model, next(), a);
+    else if (a === '--effort') perAgent(o.effort, next(), a);
     else if (a === '--timeout') o.timeout = Number(next());
     else if (a === '--keep') o.keep = true;
-    else if (a.startsWith('--')) die(`未知选项 ${a}（看 --help）`);
+    else if (a.startsWith('--')) throw new UsageError(`未知选项 ${a}（看 --help）`);
     else if (!o.targets) o.targets = a;
     else o.materials.push(a);
   }
@@ -471,41 +590,39 @@ function parseArgs(argv) {
 // ---------- 主流程 ----------
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  if (process.env.CROSS_CHECK_DEPTH) die('你自己就是被 cross-check 调用的一方（CROSS_CHECK_DEPTH 已设置），不能再派发。直接完成任务即可。');
+  if (process.env.CROSS_CHECK_DEPTH) throw new UsageError('你自己就是被 cross-check 调用的一方（CROSS_CHECK_DEPTH 已设置），不能再派发。直接完成任务即可。');
+  if (o.newTask) { console.log(path.join(ROOT, `task-${stamp()}-${rand()}.md`)); return; }
   if (o.check) return check(o.live);
-  if (!o.targets) die('缺少目标（codex / agy / claude / others），看 --help');
-  if (!AGENTS.includes(o.self)) die('--self 必须是 claude、codex 或 agy 之一');
-  if (!MODES.includes(o.mode)) die(`--mode 必须是 ${MODES.join(' / ')} 之一`);
-  if (!o.taskFile || !fs.existsSync(o.taskFile)) die('--task-file 缺失或文件不存在');
-  if (!(o.timeout > 0)) die('--timeout 必须是正数');
-  let targets = o.targets.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-    .flatMap((t) => (t === 'others' ? AGENTS.filter((a) => a !== o.self) : [t === 'gemini' || t === 'antigravity' ? 'agy' : t]));
+  if (!o.targets) throw new UsageError('缺少目标（codex / agy / claude / others），看 --help');
+  if (!o.self) throw new UsageError('--self 必填：claude、codex 或 agy');
+  if (!MODES.includes(o.mode)) throw new UsageError(`--mode 必须是 ${MODES.join(' / ')} 之一`);
+  if (!o.taskFile || !fs.existsSync(o.taskFile)) throw new UsageError('--task-file 缺失或文件不存在');
+  if (!(o.timeout > 0)) throw new UsageError('--timeout 必须是正数');
+  let targets = [];
+  for (const t of o.targets.split(',').map((s) => s.trim()).filter(Boolean)) {
+    if (t.toLowerCase() === 'others') targets.push(...AGENTS.filter((a) => a !== o.self));
+    else { const a = normAgent(t); if (!a) throw new UsageError(`未知目标 ${t}`); targets.push(a); }
+  }
   targets = [...new Set(targets)];
-  for (const t of targets) if (!AGENTS.includes(t)) die(`未知目标 ${t}`);
-  if (targets.includes(o.self)) die(`不能派给自己（${o.self}）。要换一家就改目标`);
+  if (targets.includes(o.self)) throw new UsageError(`不能派给自己（${o.self}）。要换一家就改目标`);
+  const mats = checkMaterials(o.base, o.materials);
 
+  STATE.keep = o.keep;
   const readOnly = o.mode !== 'exec';
   const userTask = fs.readFileSync(o.taskFile, 'utf8');
-  sweepOld({ agy: targets.includes('agy') });
+  // 用 --new-task 生成的任务单由脚本负责删除；别处的文件不动
+  const taskAbs = path.resolve(o.taskFile);
+  if (path.dirname(taskAbs) === ROOT && /^task-/.test(path.basename(taskAbs))) STATE.paths.push(taskAbs);
+  sweepOld();
 
   // 顺序建工作区（并发 git worktree add 会抢锁），再并行运行
   const jobs = targets.map((agent) => {
-    const w = makeWorkspace(o.base, o.materials, agent);
-    fs.writeFileSync(path.join(w.ws, TASK_NAME), buildTask(o.mode, userTask, { materials: o.materials, sub: w.sub, readOnly }), 'utf8');
+    const w = makeWorkspace(o.base, mats, agent);
+    fs.writeFileSync(path.join(w.ws, TASK_NAME), buildTask(o.mode, userTask, w, readOnly), 'utf8');
     if (agent === 'agy') writeAgyHooks(w.ws, readOnly);
     stageBaseline(w);
-    const tmp = path.join(ROOT, `tmp-${rand()}`);
-    fs.mkdirSync(tmp, { recursive: true });
-    return { agent, w, tmp };
+    return { agent, w, tmp: newTmp() };
   });
-
-  const agyConvs = [];
-  const cleanup = () => {
-    for (const j of jobs) { if (!o.keep) try { removeWorkspace(j.w); } catch { /* 下次启动兜底 */ } rmrf(j.tmp); }
-    deleteAgyConversations(agyConvs.splice(0));
-  };
-  process.on('SIGINT', () => { cleanup(); process.exit(130); });
-  process.on('SIGTERM', () => { cleanup(); process.exit(143); });
 
   console.log(`cross-check：${o.self} → ${targets.join('、')}，模式 ${o.mode}${readOnly ? '（只读）' : '（隔离副本可写）'}，开始并行运行……`);
   const outcomes = await Promise.all(jobs.map(async ({ agent, w, tmp }) => {
@@ -519,38 +636,42 @@ async function main() {
       let out;
       try { out = await CALL[agent](w, { readOnly, model, effort, timeoutSec: o.timeout, env: childEnv(tmp, w) }); }
       catch (e) { out = { error: e.message }; }
-      if (out.convId) agyConvs.push(out.convId);
+      if (out.convId) STATE.agyConvs.push(out.convId);
       return out;
     };
     let res = await call();
     const failText = `${res.error || ''}\n${res.r ? `${res.r.stderr}\n${res.r.stdout}` : ''}`;
     if (!res.text && !userModel && model && MODEL_UNAVAILABLE.test(failText)) {
-      fellBack = model;
+      fellBack = res.requested || model;
       model = '';
       if (!userEffort) effort = '';
       res = await call();
     }
-    const ch = changesSinceBaseline(w);
-    return { agent, w, model, effort, fellBack, res, ch };
+    let ch, chErr = '';
+    try { ch = changesSinceBaseline(w, readOnly); } catch (e) { chErr = e.message; ch = { stat: '', patch: Buffer.alloc(0) }; }
+    return { agent, w, effort, fellBack, res, ch, chErr };
   }));
 
   let exit = 0;
   const report = [];
-  for (const { agent, w, model, effort, fellBack, res, ch } of outcomes) {
+  for (const { agent, w, effort, fellBack, res, ch, chErr } of outcomes) {
     const base = path.join(RESULTS, `${stamp()}-${agent}-${o.mode}-${rand()}`);
     const ok = Boolean(res.text);
     const warn = [];
     let patchFile = '';
-    if (ch.patch.trim()) {
+    if (chErr) { warn.push(`无法计算协作方的改动（${chErr}）${readOnly ? '，不能确认副本没被改动' : '，没有补丁'}`); exit = Math.max(exit, 1); }
+    if (ch.patch.length) {
       patchFile = `${base}.patch`;
-      fs.writeFileSync(patchFile, ch.patch, 'utf8');
+      fs.writeFileSync(patchFile, ch.patch); // 按原始字节写，非 UTF-8 文件也不会损坏
       if (readOnly) { warn.push(`只读模式下副本被改动（改动已存为 ${patchFile}，真实项目未受影响）：\n${ch.stat}`); exit = Math.max(exit, 3); }
-    } else if (!readOnly && ok) warn.push('可写模式但没有产生任何改动');
+    } else if (!readOnly && ok && !chErr) warn.push('可写模式但没有产生任何改动');
+    if (ok && res.r && (res.r.timedOut || res.r.code !== 0)) warn.push(`进程${res.r.timedOut ? '超时被结束' : `以退出码 ${res.r.code} 结束`}，回复可能不完整`);
     if (fellBack) warn.push(`默认模型 ${fellBack} 不可用，已改用 ${agent} 自己的默认模型重跑`);
     if (w.skipped.length) warn.push(`未带入副本：${w.skipped.slice(0, 20).join('；')}${w.skipped.length > 20 ? ` 等 ${w.skipped.length} 项` : ''}`);
     if (!ok) exit = Math.max(exit, 1);
     const secs = res.r ? res.r.secs.toFixed(0) : '0';
-    const modelLine = `请求 ${model || `${agent} 自身默认`}${effort ? ` / ${effort}` : ''}，实际 ${res.actual || '未确认'}`;
+    const req = res.requested !== undefined ? res.requested : '';
+    const modelLine = `请求 ${req || `${agent} 自身默认`}${agent !== 'agy' && effort ? ` / ${effort}` : ''}，实际 ${res.actual || '未确认'}`;
     const body = ok ? res.text : `（没有交回结果）${res.error || ''}\n${tail(res.r)}`;
     fs.writeFileSync(`${base}.md`, `# ${agent} · ${o.mode}\n\n- 模型：${modelLine}\n- 用时：${secs} 秒\n${warn.map((x) => `- 警告：${x}`).join('\n')}\n\n---\n\n${body}\n`, 'utf8');
     report.push([
@@ -561,9 +682,13 @@ async function main() {
     ].join('\n'));
   }
   if (o.keep) report.push(`\n（--keep：副本保留在 ${jobs.map((j) => j.w.ws).join('、')}，用完手动删除${jobs.some((j) => j.w.kind === 'worktree') ? '，并在项目里运行 git worktree prune' : ''}）`);
-  cleanup();
+  cleanupAll();
   console.log(report.join('\n'));
   process.exitCode = exit;
 }
 
-main().catch((e) => { console.error(`cross-check: ${e.stack || e.message}`); process.exit(1); });
+main().catch((e) => {
+  console.error(`cross-check: ${e instanceof UsageError ? e.message : (e.stack || e.message)}`);
+  process.exitCode = e instanceof UsageError ? 2 : 1;
+  cleanupAll();
+});
