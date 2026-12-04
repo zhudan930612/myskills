@@ -27,7 +27,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| `grill-me` | 用户要求拷打或压力测试方案时，追问假设、依据与依赖，并记录确认结论 |
+| `grilling` | Grill the user relentlessly about a plan, decision, or idea（按 frontier 轮次追问决策树） |
 | `author-agents-md` | 生成、审查或精简 AGENTS.md |
 | `design-taste-frontend` | 设计、构建、改版或审查网站与应用界面 |
 | `impeccable` | 审查或改进现有前端的视觉层级、交互、响应式与可访问性 |

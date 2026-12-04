@@ -1,6 +1,6 @@
 ﻿{
   "version": 1,
-  "updatedAt": "2026-12-01T21:54:00-08:00",
+  "updatedAt": "2026-12-02T18:50:23-08:00",
   "skills": [
     {
       "name": "agent-reach",
@@ -73,10 +73,10 @@
       "status": "active"
     },
     {
-      "name": "grill-me",
+      "name": "grilling",
       "scope": "shared",
-      "source": "local:managed",
-      "owner": "local",
+      "source": "lock:grilling",
+      "owner": "shared",
       "status": "active"
     },
     {

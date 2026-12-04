@@ -29,14 +29,15 @@
       "installedAt": "2026-03-18T19:21:42.0583755+08:00",
       "updatedAt": "2026-03-18T19:21:42.0583755+08:00"
     },
-    "grill-me": {
-      "source": "local:C:/Users/zhudan/.agents/skills/grill-me",
-      "sourceType": "local",
-      "sourceUrl": "",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "",
-      "installedAt": "2026-03-23T20:01:21.932244+08:00",
-      "updatedAt": "2026-03-23T20:01:21.932244+08:00"
+    "grilling": {
+      "source": "Pipedrive-OSS/mattpocock-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Pipedrive-OSS/mattpocock-skills.git",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "skillFolderHash": "28aceb4c9567b985cb47f7db88cf23c9f33af8b8",
+      "installedAt": "2026-12-03T02:50:23.000Z",
+      "updatedAt": "2026-12-03T02:50:23.000Z",
+      "sourceRef": "95249b0b49782349740fd9b8c6ce32b4e59e497a"
     },
     "commit-work": {
       "source": "softaworks/agent-toolkit",
